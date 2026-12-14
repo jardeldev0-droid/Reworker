@@ -1,0 +1,194 @@
+﻿.hero.login-hero {
+  justify-content: flex-start;
+  padding: 8vh 5.7vw;
+  color: #f7f9ff;
+  background:
+    linear-gradient(90deg, #071627 0%, #071627e6 30%, #081b3499 61%, #09295733),
+    linear-gradient(0deg, #04112499, transparent 38%),
+    #071627 url("/casa.png") right center / cover no-repeat;
+}
+
+.login-hero img {
+  width: clamp(155px, 19vw, 280px);
+  margin: 0 0 9vh -1vw;
+}
+
+.login-hero h1 {
+  font-size: min(3.65vw, 6vh, 68px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.login-hero em {
+  color: #168aff;
+}
+
+.login-hero svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #068bff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.hero.login-hero::after {
+  inset: auto auto 10% 5.7vw;
+  width: 4.2vw;
+  height: 0.8vw;
+  border: 0;
+  transform: none;
+  background: #168aff;
+  box-shadow:
+    4.6vw 0 0 -0.15vw #ffffff50,
+    9vw 0 0 -0.15vw #ffffff50;
+}
+
+.login-hero + .authform {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media (min-width: 761px) {
+  .login-hero + .authform > img {
+    display: none;
+  }
+}
+
+.login-content {
+  width: min(100%, 430px);
+  font-size: 13px;
+  text-align: center;
+}
+
+.authform .login-content h2 {
+  margin-bottom: 8px;
+  font-size: clamp(25px, 3vw, 30px);
+  letter-spacing: -0.035em;
+  text-align: left;
+}
+
+.login-content p:not(.badge) {
+  margin: 22px 0 0;
+  color: light-dark(var(--muted), var(--accent));
+}
+
+.authform .login-content h2 + p {
+  margin: 0 0 30px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.login-content .social-login {
+  width: 100%;
+  min-height: 48px;
+  gap: 14px;
+  background: light-dark(var(--panel), transparent);
+  border: 1px solid var(--border);
+  font-size: 16px;
+}
+
+.social-login + .social-login {
+  margin-top: 12px;
+}
+
+.social-login strong {
+  font:
+    900 21px Arial,
+    sans-serif;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: light-dark(var(--muted), var(--accent));
+  font-size: 12px;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.authform .login-content form {
+  width: 100%;
+  text-align: left;
+  gap: 20px;
+}
+
+.login-content .field,
+.login-content button,
+.login-content a {
+  font-weight: 650;
+}
+
+.login-content button[type="submit"] {
+  border-radius: 9px;
+  color: light-dark(#ffffff, var(--text));
+}
+
+.login-content a {
+  color: light-dark(var(--primary), var(--accent));
+}
+
+.login-content input,
+.login-content .social-login {
+  border-radius: 9px;
+  color: var(--text);
+}
+
+.login-content input {
+  min-height: 48px;
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.login-content input::placeholder {
+  color: light-dark(var(--muted), var(--accent));
+  font-size: 14px;
+}
+
+.login-content input:focus,
+.social-login:hover {
+  border-color: var(--primary);
+}
+
+.login-password {
+  position: relative;
+}
+.login-password input {
+  padding-right: 48px;
+}
+
+.login-password button {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 44px;
+  background: transparent;
+  color: light-dark(var(--muted), var(--accent));
+  padding: 0;
+}
+
+.authform .login-content form a {
+  justify-self: end;
+}
+.login-content a:hover {
+  text-decoration: underline;
+}
+
+.authform .login-content small {
+  display: block;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.terms-check { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5 }
+.login-content .terms-check input { width: 18px; min-height: 18px; flex: none; margin: 0 }

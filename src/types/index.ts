@@ -1,6 +1,6 @@
-export type User={id:string;name:string;role:'client'|'professional'};
-export type Category={id:string;name:string;description:string};
-export type Professional={id:string;name:string;categoryId:string;description:string;distance:number;rating:number;available:boolean};
+﻿export type User={id:string;name:string;role:'client'|'professional'};
+export type Category={id:string;name:string;description:string|null};
+export type Professional={id:string;name:string;categoryId:string;description:string;position:[number,number];distance:number;rating:number;reviewCount:number;portrait:number;available:boolean};
 export type Status='pending'|'accepted'|'in_progress'|'completed'|'rejected'|'cancelled';
 export type ServiceRequest={id:string;professionalId:string;title:string;status:Status;date:string};
 export type Review={id:string;professionalId:string;rating:number;comment:string};

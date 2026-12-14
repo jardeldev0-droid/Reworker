@@ -1,1 +1,78 @@
-import {useState} from 'react';import {Link} from 'react-router-dom';import {House,MapPin} from 'lucide-react';import {categories,professionals,requests} from '../mocks/data';import {Card,Badge,EmptyState} from '../components/ui';import {ProfessionalCard} from '../components/professionals/ProfessionalCard';import {statusLabels} from '../utils/status';export function Dashboard(){const [category,setCategory]=useState('');const [when,setWhen]=useState('Agora');const list=professionals.filter(p=>(!category||p.categoryId===category)&&(when!=='Agora'||p.available));return <><h1>Dashboard</h1><div className="topgrid"><Card><div className="map"><svg viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><rect width="600" height="220" fill="#10263a"/>{Array.from({length:12},(_,i)=><path key={i} d={`M${i*65-200} 0 l220 220 M${i*65-100} 220 l220 -220`} stroke="#294457" strokeWidth="3"/>)}<path d="M0 160 Q200 60 350 150 T600 90" stroke="#174e80" strokeWidth="15" fill="none"/></svg><div className="maplabel">Profissionais próximos <small>Mapa demonstrativo · Caruaru, PE</small></div><div className="homepin"><House/></div>{list.slice(0,6).map((p,i)=><span key={p.id} className="pin" style={{left:(15+i*13)+'%',top:(45+(i%2)*27)+'%'}}><MapPin size={22}/></span>)}</div></Card><Card><h3>Filtro de profissionais</h3><label className="field">Categoria<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">Todas as categorias</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><p>Disponibilidade</p><div className="tabs">{['Agora','Hoje','Esta semana'].map(v=><button key={v} className={v===when?'':'secondary'} onClick={()=>setWhen(v)}>{v}</button>)}</div></Card></div><div className="bottomgrid"><Card><div className="sectionhead"><h3>Profissionais próximos</h3><Link to="/profissionais">Ver todos</Link></div><small>{list.length} profissionais demonstrativos</small>{list.length?list.map(p=><ProfessionalCard key={p.id} p={p}/>):<EmptyState>Nenhum profissional encontrado.</EmptyState>}</Card><Card><h3>Solicitações recentes</h3>{requests.map(r=><div className="request" key={r.id}><strong>{r.title}</strong><small>{r.date}</small><Badge>{statusLabels[r.status]}</Badge></div>)}<Link to="/agenda">Ver todas as solicitações</Link></Card></div></>}
+﻿import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ProfessionalMap } from "../components/ProfessionalMap";
+import { useAccount } from "../layouts/MainLayout";
+import { categories as demoCategories, professionals, requests } from "../mocks/data";
+import { Card, EmptyState } from "../components/ui";
+import { NearbyProfessional } from "../components/professionals/NearbyProfessional";
+import { RecentRequest } from "../components/RecentRequest";
+export function Dashboard() {
+  const [category, setCategory] = useState("");
+  const [when, setWhen] = useState("Agora");
+  const { categories } = useAccount();
+  const selected = categories.find(c => c.id === category)?.name;
+  const list = professionals.filter(
+    (p) =>
+      (!category || demoCategories.find(c => c.id === p.categoryId)?.name === selected) &&
+      (when !== "Agora" || p.available),
+  );
+  return (
+    <>
+      <div className="topgrid">
+        <Card>
+          <ProfessionalMap list={list} />
+        </Card>
+        <Card>
+          <h3>Filtro de profissionais</h3>
+          <label className="field">
+            Categoria
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">Todas as categorias</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>Disponibilidade</p>
+          <div className="tabs">
+            {["Agora", "Hoje", "Esta semana"].map((v) => (
+              <button
+                key={v}
+                className={v === when ? "" : "secondary"}
+                onClick={() => setWhen(v)}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </Card>
+      </div>
+      <div className="bottomgrid">
+        <Card>
+          <div className="sectionhead">
+            <h3>Profissionais próximos</h3>
+            <Link to="/profissionais">Ver todos</Link>
+          </div>
+          <small>{list.length} profissionais demonstrativos</small>
+          {list.length ? (
+            list.map((p) => <NearbyProfessional key={p.id} p={p} />)
+          ) : (
+            <EmptyState>Nenhum profissional encontrado.</EmptyState>
+          )}
+        </Card>
+        <Card>
+          <h3>Solicitações recentes</h3><small>Exemplos demonstrativos</small>
+          <div className="recent-requests">
+            {requests.map((r) => <RecentRequest key={r.id} request={r} />)}
+          </div>
+          <Link to="/agenda">Ver todas as solicitações</Link>
+        </Card>
+      </div>
+    </>
+  );
+}

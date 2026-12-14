@@ -1,0 +1,40 @@
+﻿.map-toolbar, .map-toolbar > div:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.map-toolbar { margin-bottom: 12px }
+.map-toolbar button { width: 44px; padding: 0 }
+
+.professional-map {
+  height: clamp(270px, 34vh, 420px);
+  border-radius: 8px;
+  isolation: isolate;
+  background: var(--field);
+}
+
+.professional-map .professional-marker {
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: white;
+  font: bold 12px system-ui;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px #0f172a66;
+}
+
+.professional-map .leaflet-popup-content-wrapper,
+.professional-map .leaflet-popup-tip {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.professional-map .leaflet-popup-content a {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--accent);
+  text-decoration: underline;
+}

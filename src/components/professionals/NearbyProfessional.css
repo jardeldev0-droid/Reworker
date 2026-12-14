@@ -1,0 +1,67 @@
+﻿.bottomgrid > .card:first-child { container-type: inline-size }
+
+.nearby {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: clamp(10px, 2cqi, 26px);
+  padding: clamp(12px, 2cqi, 20px);
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(110deg, var(--bg), light-dark(var(--panel), #0b1728));
+}
+
+.nearby-profile, .nearby-actions, .nearby-stats > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nearby-profile {
+  color: var(--text);
+  gap: 12px;
+  font-size: clamp(14px, 2.5cqi, 18px);
+}
+
+.nearby-profile:hover strong { text-decoration: underline }
+.nearby-profile small { margin-top: 4px }
+.nearby-photo {
+  flex: none;
+  width: clamp(46px, 9cqi, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--highlight) url('/profissionais.png') 0 0 / 300% 300%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.nearby-stats { display: grid; gap: 6px; font-size: 13px }
+.nearby-stats span span { color: var(--muted) }
+.nearby-stats .lucide-star { color: light-dark(#a86a00, #ffda65) }
+.nearby-status {
+  justify-self: start;
+  padding: 6px 10px;
+  color: light-dark(#086337, #65eea4);
+  background: light-dark(#e8faf0, #063126);
+  border: 1px solid light-dark(#99dbb8, #156044);
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nearby-actions .button { border-radius: 10px; font-weight: 600 }
+.nearby-actions .secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 0; width: 44px }
+.nearby-actions .secondary:hover { border-color: var(--primary) }
+
+@container (max-width: 579px) {
+  .nearby { grid-template-columns: 1fr auto }
+  .nearby-stats, .nearby-actions { justify-self: end }
+}
+
+@container (max-width: 318px) {
+  .nearby { grid-template-columns: 1fr }
+  .nearby-stats { display: flex; gap: 16px; justify-self: start }
+  .nearby-actions { justify-self: stretch }
+  .nearby-actions .button:last-child { flex: 1 }
+}
