@@ -1,0 +1,1 @@
+import {conversations,messages} from '../mocks/data'; export const conversationService={list:async()=>conversations,messages:async(id:string)=>messages.filter(m=>m.conversationId===id)};

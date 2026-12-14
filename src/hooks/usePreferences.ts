@@ -1,0 +1,1 @@
+import {useContext} from 'react'; import {Preferences} from '../contexts/Preferences'; export function usePreferences(){const v=useContext(Preferences);if(!v)throw new Error('Provider ausente');return v;}

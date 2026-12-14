@@ -1,0 +1,1 @@
+import type {Notification} from '../types'; export const notificationService={list:async():Promise<Notification[]>=>[]};

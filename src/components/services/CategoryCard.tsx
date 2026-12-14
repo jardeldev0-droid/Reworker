@@ -1,0 +1,1 @@
+import {Link} from 'react-router-dom';import {Wrench} from 'lucide-react';import type {Category} from '../../types';import {Card} from '../ui';export function CategoryCard({c}:{c:Category}){return <Card><div className="categoryIcon"><Wrench size={42}/></div><h3>{c.name}</h3><p>{c.description}</p><Link to={'/profissionais?category='+c.id}>Explorar categoria</Link></Card>}

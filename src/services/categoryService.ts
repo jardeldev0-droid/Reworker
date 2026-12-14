@@ -1,0 +1,1 @@
+import {categories} from '../mocks/data'; export const categoryService={list:async()=>categories};

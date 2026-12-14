@@ -1,0 +1,1 @@
+import {professionals} from '../mocks/data'; export const professionalService={list:async()=>professionals,get:async(id:string)=>professionals.find(p=>p.id===id)};

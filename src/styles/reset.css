@@ -1,0 +1,1 @@
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary)}a{color:var(--accent);text-decoration:none}h1,h2,h3,p{margin:0 0 16px}button{cursor:pointer}button:disabled,input:disabled{opacity:.6;cursor:not-allowed}

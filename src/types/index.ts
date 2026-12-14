@@ -1,0 +1,10 @@
+export type User={id:string;name:string;role:'client'|'professional'};
+export type Category={id:string;name:string;description:string};
+export type Professional={id:string;name:string;categoryId:string;description:string;distance:number;rating:number;available:boolean};
+export type Status='pending'|'accepted'|'in_progress'|'completed'|'rejected'|'cancelled';
+export type ServiceRequest={id:string;professionalId:string;title:string;status:Status;date:string};
+export type Review={id:string;professionalId:string;rating:number;comment:string};
+export type Message={id:string;conversationId:string;text:string;outgoing:boolean};
+export type Conversation={id:string;professionalId:string};
+export type Notification={id:string;text:string;read:boolean};
+export type UserPreferences={theme:'dark'|'light'|'system';notifications:boolean[]};

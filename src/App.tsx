@@ -1,0 +1,1 @@
+import {BrowserRouter} from 'react-router-dom';import {PreferencesProvider} from './contexts/Preferences';import {AppRoutes} from './routes';export default function App(){return <PreferencesProvider><BrowserRouter><AppRoutes/></BrowserRouter></PreferencesProvider>}
