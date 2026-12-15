@@ -1,4 +1,5 @@
-﻿import express from 'express'
+﻿import { geoRoutes } from './geo.js'
+import express from 'express'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
@@ -27,7 +28,7 @@ const personal = {
   client_profiles: { select: { id: true } },
   professional_profiles: { select: professional },
 }
-const publicProfile = { ...professional, users: { select: { name: true } } }
+
 
 function verify(token, secret) {
   try { return jwt.verify(token, secret, { algorithms: ['HS256'] }) }
@@ -165,13 +166,9 @@ export function createApp(db) {
       select: { id: true, name: true, slug: true, description: true, icon: true },
     }))
   })
-  api.get('/professionals', async (req, res) => {
-    res.json(await db.professional_profiles.findMany({
-      where: { users: { is_active: true }, verification_status: { not: 'REJECTED' },
-        professional_services: { some: { service_categories: { is_active: true } } } },
-      orderBy: { users: { name: 'asc' } }, select: publicProfile,
-    }))
-  })
+  const geography = express.Router()
+  geoRoutes(geography, db)
+  api.use(geography)
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
     if (err instanceof z.ZodError || err.status === 400 || err.message === 'CATEGORY')

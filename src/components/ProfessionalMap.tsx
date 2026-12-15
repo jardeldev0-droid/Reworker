@@ -1,115 +1,150 @@
-﻿import { useEffect, useRef, useState } from 'react'
-import { LocateFixed, Maximize2 } from 'lucide-react'
-import * as L from 'leaflet'
+import { useEffect, useState, useRef } from 'react'
+import L from 'leaflet'
+import { MapContainer, TileLayer, useMap, Circle, CircleMarker } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { caruaru, categories } from '../mocks/data'
-import type { Professional } from '../types'
-import './ProfessionalMap.css'
-
-function frameResults(map: L.Map, list: Professional[]) {
-  if (!list.length) {
-    map.setView(caruaru, 13)
-    return
-  }
-  map.fitBounds(list.map(p => p.position), {
-    padding: [44, 42], maxZoom: 15, animate: false,
-  })
+import 'leaflet.markercluster'
+import 'leaflet.markercluster/dist/MarkerCluster.css'
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
+import type { Place, Point, Person } from './useNearby'
+type Props = {
+  place?: Place
+  radius: number
+  items: Person[]
+  selected: string
+  select: (id: string) => void
+  choose: (p: Place) => void
 }
-
-export function ProfessionalMap({ list }: { list: Professional[] }) {
-  const container = useRef<HTMLDivElement>(null)
-  const instance = useRef<L.Map | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [locating, setLocating] = useState(false)
-  const [message, setMessage] = useState('')
-
+const tiles = {
+  url: import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution:
+    import.meta.env.VITE_MAP_ATTRIBUTION ||
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+}
+const position = (p: Point): L.LatLngTuple => [p.latitude, p.longitude]
+function focus(map: L.Map, p: Place | undefined, r: number) {
+  if (p) map.fitBounds(L.latLng(...position(p)).toBounds(r * 2000), { animate: false })
+  else
+    map.fitBounds(
+      [
+        [-34, -74],
+        [6, -34],
+      ],
+      { animate: false },
+    )
+}
+function Pins({ place, radius, items, selected, select }: Props) {
+  const map = useMap()
+  const layer = useRef<L.MarkerClusterGroup | null>(null)
+  const pins = useRef(new Map<string, L.Marker>())
   useEffect(() => {
-    const map = L.map(container.current!, { scrollWheelZoom: false, zoomControl: false })
-    instance.current = map
-    L.control.zoom({ zoomInTitle: 'Ampliar', zoomOutTitle: 'Reduzir' }).addTo(map)
-    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19,
-    }).addTo(map)
-    tiles.on('tileerror', () => setFailed(true))
-    tiles.on('tileload', () => setFailed(false))
-
-    let user: L.CircleMarker | undefined
-    map.on('locationfound', ({ latlng }) => {
-      user?.remove()
-      user = L.circleMarker(latlng, {
-        radius: 9, color: 'white', fillColor: '#1965D8', fillOpacity: 1,
-      }).addTo(map).bindTooltip('Sua localização')
-      map.setView(latlng, 15)
-      setMessage('Sua localização aproximada está marcada em azul.')
-      setLocating(false)
-    })
-    map.on('locationerror', () => {
-      setMessage('Localização indisponível. Confira a permissão do navegador.')
-      setLocating(false)
-    })
+    focus(map, place, radius)
     const observer = new ResizeObserver(() => map.invalidateSize())
-    observer.observe(container.current!)
-    return () => {
-      observer.disconnect()
-      tiles.off('tileerror').off('tileload')
-      map.remove()
-      instance.current = null
-    }
-  }, [])
-
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map, place, radius])
   useEffect(() => {
-    const map = instance.current!
-    const markers = L.layerGroup().addTo(map)
-    for (const p of list) {
-      const popup = document.createElement('div')
-      const name = document.createElement('strong')
-      name.textContent = p.name
-      const details = document.createElement('small')
-      details.textContent = categories.find(c => c.id === p.categoryId)?.name ?? ''
-      const link = document.createElement('a')
-      link.href = '/profissionais/' + encodeURIComponent(p.id)
-      link.textContent = 'Ver perfil'
-      popup.append(name, details, link)
-      const initials = document.createElement('span')
-      initials.textContent = p.name.split(' ').map(word => word[0]).join('').slice(0, 2)
+    const group = L.markerClusterGroup({ maxClusterRadius: 40, showCoverageOnHover: false }).addTo(map)
+    layer.current = group
+    const markers = pins.current
+    items.forEach((p, i) => {
       const icon = L.divIcon({
         className: 'professional-marker',
-        html: initials,
-        iconSize: [32, 32],
+        html: String(i + 1),
+        iconSize: [34, 34],
       })
-      L.marker(p.position, { icon, title: p.name })
-        .bindPopup(popup, { offset: [0, -12] }).addTo(markers)
+      const pin = L.marker(position(p), { icon, title: p.name, alt: p.name })
+      pin.on('click', () => select(p.id))
+      const box = document.createElement('div')
+      box.textContent =
+        p.name +
+        ' · ' +
+        p.categories.join(', ') +
+        ' · ' +
+        (p.distanceMeters / 1000).toLocaleString('pt-BR') +
+        ' km '
+      const link = document.createElement('a')
+      link.href = '/profissionais/' + p.id
+      link.textContent = 'Ver perfil'
+      box.append(link)
+      pin.bindPopup(box)
+      group.addLayer(pin)
+      markers.set(p.id, pin)
+    })
+    return () => {
+      markers.clear()
+      map.removeLayer(group)
     }
-    frameResults(map, list)
-    return () => { markers.remove() }
-  }, [list])
-
+  }, [map, items, select])
+  useEffect(() => {
+    const group = layer.current
+    const pin = pins.current.get(selected)
+    if (!group || !pin) return
+    let active = true
+    group.zoomToShowLayer(pin, () => {
+      if (active) {
+        pin.getElement()?.classList.add('highlighted')
+        pin.openPopup()
+      }
+    })
+    return () => {
+      active = false
+      pin.getElement()?.classList.remove('highlighted')
+    }
+  }, [items, selected])
+  return place ? (
+    <>
+      <Circle
+        center={position(place)}
+        radius={radius * 1000}
+        pathOptions={{ color: '#277BFF', weight: 2, fillOpacity: 0.06 }}
+      />
+      <CircleMarker
+        center={position(place)}
+        radius={6}
+        pathOptions={{ fillColor: '#193D68', fillOpacity: 1, color: 'white' }}
+      />
+    </>
+  ) : null
+}
+export default function ProfessionalMap(props: Props) {
+  const [map, setMap] = useState<L.Map | null>(null)
+  const [error, fail] = useState(false)
   return (
     <>
-      <div className="map-toolbar">
-        <div>
-          <strong>Caruaru, PE</strong>
-          <small>{list.length ? 'Localizações fictícias dos profissionais' : 'Nenhum profissional com esses filtros'}</small>
-        </div>
-        <div>
-          <button type="button" className="secondary" title="Mostrar resultados" aria-label="Mostrar resultados"
-            onClick={() => { setMessage(''); frameResults(instance.current!, list) }}>
-            <Maximize2 size={18} />
-          </button>
-          <button type="button" title="Minha localização" aria-label="Minha localização" disabled={locating}
-            onClick={() => {
-              setLocating(true)
-              setMessage('Buscando sua localização…')
-              instance.current!.locate({ timeout: 10000 })
-            }}>
-            <LocateFixed size={19} />
-          </button>
-        </div>
+      <MapContainer
+        className="professional-map"
+        ref={setMap}
+        center={[0, 0]}
+        zoom={2}
+        maxZoom={19}
+        scrollWheelZoom={false}
+      >
+        <TileLayer {...tiles} eventHandlers={{ tileerror: () => fail(true) }} />
+        <Pins {...props} />
+      </MapContainer>
+      {error && (
+        <small role="alert">Mapa parcialmente indisponível. Use a lista de profissionais.</small>
+      )}
+      <div className="geo-actions">
+        <button
+          disabled={!map}
+          onClick={() => {
+            if (map) {
+              const p = map.getCenter().wrap()
+              props.choose({ latitude: p.lat, longitude: p.lng, label: 'Centro do mapa' })
+            }
+          }}
+        >
+          Buscar nesta área
+        </button>
+        <button className="secondary" onClick={() => map && focus(map, props.place, props.radius)}>
+          Centralizar
+        </button>
       </div>
-      <div className="professional-map" ref={container} role="region" aria-label="Mapa de profissionais" />
-      <small role="status">{message}</small>
-      {failed && <small role="alert">Não foi possível carregar o mapa completo. Confira sua conexão.</small>}
+      <small>
+        O círculo indica o raio de busca. Os números mostram regiões de atendimento. As distâncias são em
+        linha reta até o centro da região.
+      </small>
     </>
   )
 }

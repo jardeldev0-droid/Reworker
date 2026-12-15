@@ -36,8 +36,8 @@ async function exercise() {
     category.form.requestSubmit()
     await wait('.settingsgrid form [role=status]:not(:empty)')
     document.querySelector('nav a[href="/profissionais"]').click()
-    await wait('.professional a')
-    if (!document.body.innerText.includes('Teste Navegador')) throw Error('catalog')
+    await wait('.empty, .professional a')
+    if (document.body.innerText.includes('Teste Navegador')) throw Error('catalog')
     document.querySelector('.sidebottom button').click()
     const login = (await wait('[name=identifier]')).form
     login.elements.identifier.value = email

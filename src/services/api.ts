@@ -2,9 +2,9 @@
 const base = import.meta.env.VITE_API_URL || 'http://localhost:3333/api/v1'
 let renewing: Promise<Response> | undefined
 
-export async function api<T>(path: string, method = 'GET', data?: unknown, retry = true): Promise<T> {
+export async function api<T>(path: string, method = 'GET', data?: unknown, retry = true, signal?: AbortSignal): Promise<T> {
   const response = await fetch(base + path, {
-    method, credentials: 'include',
+    signal, method, credentials: 'include',
     headers: data ? { 'Content-Type': 'application/json' } : {},
     body: JSON.stringify(data),
   }).catch(() => { throw new Error('Não foi possível acessar a API. Confira a conexão.') })
@@ -13,7 +13,7 @@ export async function api<T>(path: string, method = 'GET', data?: unknown, retry
       renewing ??= fetch(base + '/auth/refresh', {method:'POST', credentials:'include'})
         .finally(() => { renewing = undefined })
       const refreshed = await renewing
-      if (refreshed.ok) return api<T>(path, method, data, false)
+      if (refreshed.ok) return api<T>(path, method, data, false, signal)
       if (refreshed.status !== 401) throw new Error('Não foi possível renovar a sessão.')
     }
     window.location.replace('/login')
