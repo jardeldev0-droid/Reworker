@@ -13,6 +13,8 @@ type Props = {
   selected: string
   select: (id: string) => void
   choose: (p: Place) => void
+  onLocate: () => void
+  locating: boolean
 }
 const tiles = {
   url: import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -137,8 +139,20 @@ export default function ProfessionalMap(props: Props) {
         >
           Buscar nesta área
         </button>
-        <button className="secondary" onClick={() => map && focus(map, props.place, props.radius)}>
-          Centralizar
+        <button
+          className="map-recenter"
+          aria-label="Centralizar na minha localização"
+          title="Centralizar na minha localização"
+          disabled={props.locating}
+          onClick={props.onLocate}
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+            <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2" />
+            </g>
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
         </button>
       </div>
       <small>

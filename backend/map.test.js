@@ -51,7 +51,6 @@ test('Mapa e lista com dados sintéticos locais', async (t) => {
   })
   await page.goto('http://localhost:' + web.address().port + '/dashboard')
   const click = (name) => page.getByRole('button', { name, exact: true }).first().click()
-  await click('Usar minha localização')
   await page.getByText('≈ Teste reverso').waitFor()
   await page.locator('.marker-cluster').first().waitFor()
   await page.locator('.professional-marker').first().click()
@@ -61,8 +60,9 @@ test('Mapa e lista com dados sintéticos locais', async (t) => {
   await page.locator('.map-box [role=alert]').waitFor()
   await page.locator('.geo input[type=search]').fill('Teste')
   await click('Teste manual')
-  await click('Salvar área neste dispositivo')
-  await click('Remover área salva')
+  assert.equal(await page.getByRole('button', { name: /área neste dispositivo/i }).count(), 0)
+  await click('Centralizar na minha localização')
+  await page.getByText('≈ Teste reverso').waitFor()
   for (const [width, theme] of [
     [1024, 'dark'],
     [375, 'light'],
@@ -83,6 +83,6 @@ test('Mapa e lista com dados sintéticos locais', async (t) => {
       value: { getCurrentPosition: (_, err) => err({ code: 1 }) },
     }),
   )
-  await click('Usar minha localização')
+  await click('Centralizar na minha localização')
   await page.getByText(/Permissão negada/).waitFor()
 })

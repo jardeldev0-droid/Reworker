@@ -73,12 +73,22 @@ export function useNearby(user: string, category: string) {
   })
   const [query, type] = useState('')
   const pending = useRef(0)
-  useEffect(
-    () => () => {
-      pending.current++
-    },
-    [],
-  )
+  useEffect(() => {
+    const token = ++pending.current
+    if (window.isSecureContext && navigator.geolocation && navigator.permissions) {
+      navigator.permissions.query({ name: 'geolocation' }).then(({ state }) => {
+        if (state !== 'granted' || token !== pending.current) return
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            if (token === pending.current) locate({ ...rounded(coords), label: 'Minha localização' })
+          },
+          () => {}, // A busca manual continua disponível se a leitura automática falhar.
+          { timeout: 10000, maximumAge: 60000 },
+        )
+      }).catch(() => {}) // Alguns navegadores só permitem consultar pelo botão.
+    }
+    return () => { pending.current++ }
+  }, [])
   const [gps, status] = useState('')
   const [filters, filter] = useState({ ...initial, category })
   const [page, paginate] = useState(1)
@@ -96,11 +106,10 @@ export function useNearby(user: string, category: string) {
     locate({ ...rounded(p), label: p.label })
     toggle(false)
   }
-  function remember(p?: Place) {
+  function removeSaved() {
     try {
-      if (p) localStorage.setItem(key, JSON.stringify({ ...rounded(p), label: 'Área salva' }))
-      else localStorage.removeItem(key)
-      save(p ? { ...rounded(p), label: 'Área salva' } : undefined)
+      localStorage.removeItem(key)
+      save(undefined)
       status('')
     } catch {
       status('Armazenamento indisponível.')
@@ -145,12 +154,15 @@ export function useNearby(user: string, category: string) {
   return {
     place,
     saved,
-    remember,
+    removeSaved,
     choose,
     gps,
     gpsOnce,
     query,
-    type,
+    type: (value: string) => {
+      pending.current++
+      type(value)
+    },
     suggestions,
     filters,
     update: (patch: Partial<typeof initial>) => {

@@ -1,4 +1,4 @@
-﻿# Reworker · Etapa 04
+# Reworker · Etapa 04
 
 ## Execução local
 
@@ -60,7 +60,7 @@ O [PostGIS](https://supabase.com/docs/guides/database/extensions/postgis) está 
 - VITE_MAP_TILE_URL e VITE_MAP_ATTRIBUTION definem a camada raster e o crédito visível. Configure apenas conteúdo confiável. VITE_DEFAULT_SEARCH_RADIUS_KM aceita 1, 3, 5, 10, 20 ou 50. O padrão é 10.
 - GEOCODING_BASE_URL fica no backend. O adaptador em geocoder.js usa [Photon](https://github.com/komoot/photon) para o Brasil sem chave, com timeout de 6 segundos. Sugestões aguardam 400 ms e usam cache em memória de até 128 consultas por 60 segundos. A consulta reversa não entra no cache.
 - Os serviços públicos são para desenvolvimento de baixo volume. Antes de produção, dimensione e contrate ou hospede os provedores, valide a [política de tiles](https://operations.osmfoundation.org/policies/tiles/), mantenha a atribuição e não faça pré-carregamento em massa. Coordene limites entre réplicas se escalar o backend.
-- O navegador pede GPS somente por ação explícita em localhost ou HTTPS. O app arredonda a origem para três casas e só grava uma área no dispositivo se solicitado. Remover ou substituir elimina o valor anterior daquela conta. O armazenamento local é acessível no mesmo navegador. O Photon recebe a consulta digitada ou o ponto arredondado. Os servidores de tiles recebem o IP e a área visualizada. Desabilite logs de query strings em proxies e monitoramento.
+- Em localhost ou HTTPS, o mapa consulta a posição uma vez ao abrir se a permissão já estiver concedida. Para autorizar pela primeira vez, use o botão de localização. O app arredonda a origem para três casas e não salva novas áreas no dispositivo. Áreas antigas podem ser removidas. O armazenamento local é acessível no mesmo navegador. O Photon recebe a consulta digitada ou o ponto arredondado. Os servidores de tiles recebem o IP e a área visualizada. Desabilite logs de query strings em proxies e monitoramento.
 - Antes da publicação, revise idade mínima, consentimento, proteção de dados e segurança dos encontros presenciais.
 
 ### Contratos autenticados em /api/v1

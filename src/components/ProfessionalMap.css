@@ -1,3 +1,13 @@
+.geo .map-recenter {
+  width: 44px;
+  padding: 0;
+  background: transparent;
+  color: light-dark(black, white);
+}
+.map-recenter svg {
+  --icon-shadow: light-dark(transparent, #193d68);
+  filter: drop-shadow(0 0 1px var(--icon-shadow)) drop-shadow(0 1px 2px var(--icon-shadow));
+}
 .professional-map {
   height: clamp(270px, 34vh, 420px);
   border-radius: 8px;
@@ -36,7 +46,17 @@
   gap: 8px;
   margin: 12px 0;
 }
-.geo summary {
+.geo-column {
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .geo-column { display: contents; }
+  .geo-column:first-child > .card { order: 1; }
+  .geo-column:last-child > .card:first-child { order: 2; }
+  .geo-results { order: 3; }
+  .geo-column:last-child > .card:nth-child(2) { order: 4; }
+}
+.geo .geo-column:last-child > .card:first-child summary {
   cursor: pointer;
   padding: 10px 0;
 }
