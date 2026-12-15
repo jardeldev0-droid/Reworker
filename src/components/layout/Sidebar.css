@@ -1,0 +1,50 @@
+.shell .sidebar {
+  overflow-y: auto;
+}
+
+.account-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.account-row strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.account-row button {
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text);
+  background: transparent;
+}
+
+.account-row .account-photo,
+.account-row button:hover {
+  position: relative;
+  background: var(--highlight);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.account-photo img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-photo svg {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  padding: 2px;
+  background: var(--panel);
+  border-radius: 50%;
+}

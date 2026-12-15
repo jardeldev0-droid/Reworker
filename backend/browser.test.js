@@ -27,7 +27,7 @@ async function exercise() {
     fields.namedItem('name').value = 'Teste Navegador'
     fields.email.value = email
     fields.phone.value = '819' + Math.floor(Math.random()*90000000+10000000)
-    fields.role.value = 'PROFESSIONAL'
+    document.querySelector('[name=role][value=PROFESSIONAL]').click()
     fields.password.value = password
     fields.terms.checked = true
     form.requestSubmit()
@@ -38,7 +38,7 @@ async function exercise() {
     document.querySelector('nav a[href="/profissionais"]').click()
     await wait('.empty, .professional a')
     if (document.body.innerText.includes('Teste Navegador')) throw Error('catalog')
-    document.querySelector('.sidebottom button').click()
+    document.querySelector('.sidebottom button[aria-label="Sair"]').click()
     const login = (await wait('[name=identifier]')).form
     login.elements.identifier.value = email
     login.elements.password.value = password

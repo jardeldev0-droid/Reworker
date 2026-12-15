@@ -36,7 +36,9 @@ export function MainLayout() {
   if (!user) return <main role="status">Carregando sua conta…</main>
   return (
     <div className="shell">
-      <Sidebar open={open} onNavigate={() => setOpen(false)} name={user.name} logout={logout} />
+      <Sidebar open={open} onNavigate={() => setOpen(false)} name={user.name} logout={logout}
+        photo={user.avatar_url}
+        onPhoto={avatar_url => setUser(current => current && { ...current, avatar_url })} />
       <main>
         <Header onMenu={() => setOpen(!open)} />
         <Outlet context={{user, setUser, categories}} />

@@ -1,5 +1,6 @@
 ﻿import { geoRoutes } from './geo.js'
 import express from 'express'
+import { linkedinRoutes } from './linkedin.js'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
@@ -24,6 +25,7 @@ const professional = {
   hourly_rate: true, experience_years: true, professional_services: activeServices,
 }
 const personal = {
+  avatar_url: true,
   id: true, name: true, email: true, phone: true, role: true,
   client_profiles: { select: { id: true } },
   professional_profiles: { select: professional },
@@ -45,9 +47,13 @@ async function issue(tx, userId) {
   return { access: jwt.sign({ sub: userId, sid }, access, { expiresIn: '15m' }), refresh: token }
 }
 
-function send(res, session) {
+function setSession(res, session) {
   res.cookie('rw_access', session.access, { ...cookie, maxAge: 900000 })
   res.cookie('rw_refresh', session.refresh, { ...cookie, maxAge: 604800000 })
+}
+
+function send(res, session) {
+  setSession(res, session)
   res.status(204).end()
 }
 
@@ -64,10 +70,11 @@ export function createApp(db) {
     next()
   }, express.json({ limit: '16kb' }), cookieParser())
 
-  api.use(['/auth/register','/auth/login'], rateLimit({
+  api.use(['/auth/register','/auth/login','/auth/linkedin/start'], rateLimit({
     windowMs: 600000, limit: 20, skipSuccessfulRequests: true,
     message: { message: 'Muitas tentativas. Aguarde alguns minutos.' },
   }))
+  linkedinRoutes(api, { db, cookie, origin, issue, setSession })
   api.post('/auth/register', async (req, res) => {
     const { password, terms, ...data } = registration.parse(req.body)
     const password_hash = await bcrypt.hash(password, 12)
@@ -133,6 +140,16 @@ export function createApp(db) {
 
   api.get('/me', async (req, res) => {
     res.json(await db.users.findUniqueOrThrow({ where: { id: req.userId }, select: personal }))
+  })
+
+  api.patch('/me/avatar', async (req, res) => {
+    const { avatar_url } = z.strictObject({
+      avatar_url: z.string().max(15000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/),
+    }).parse(req.body)
+    await db.users.update({
+      where: { id: req.userId }, data: { avatar_url }, select: { id: true },
+    })
+    res.status(204).end()
   })
 
   api.patch('/me', async (req, res) => {

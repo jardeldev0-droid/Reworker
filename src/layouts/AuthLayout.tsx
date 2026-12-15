@@ -4,9 +4,10 @@ import "./AuthLayout.css";
 
 export function AuthLayout() {
   const showHouse = !useMatch("/recuperar-senha");
+  const isRegister = useMatch("/cadastro");
 
   return (
-    <div className="auth">
+    <div className={isRegister ? "auth auth-register" : "auth"}>
       <section className={showHouse ? "hero login-hero" : "hero"}>
         <img src="/logos/wordmark.webp" alt="Reworker" />
         <h1>

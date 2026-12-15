@@ -27,7 +27,7 @@ test('Mapa e lista com dados sintéticos locais', async (t) => {
     categories: ['Teste'],
     availability: 'AVAILABLE',
     name: 'Teste ' + i,
-    distanceMeters: 1100,
+    distanceMeters: i === 0 ? 0 : 1100,
     city: 'Teste',
     state: 'PE',
   }))
@@ -55,6 +55,8 @@ test('Mapa e lista com dados sintéticos locais', async (t) => {
   await page.locator('.marker-cluster').first().waitFor()
   await page.locator('.professional-marker').first().click()
   await page.locator('.professional.highlighted').waitFor()
+  await page.locator('.professional.highlighted').getByText(/menos de 100 m/).waitFor()
+  await page.locator('.leaflet-popup-content').filter({ hasText: 'menos de 100 m' }).waitFor()
   await page.getByRole('button', { name: 'Ver no mapa' }).nth(1).click()
   await page.locator('.leaflet-popup-content').filter({ hasText: 'Teste 1 ·' }).waitFor()
   await page.locator('.map-box [role=alert]').waitFor()

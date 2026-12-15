@@ -8,7 +8,8 @@
                     "build": "node --check server.js && node --check app.js && node --check geo.js && node --check geocoder.js && node --check geoRepository.js && prisma validate",
                     "test:map": "node --test map.test.js",
                     "test:geo": "node --env-file=.env geoCheck.js",
-                    "test":  "node --env-file=.env --test integration.test.js",
+                    "lint": "eslint .",
+                    "test":  "node --env-file=.env --test integration.test.js geocoder.test.js",
                     "generate":  "prisma generate",
                     "test:browser":  "node --env-file=.env --test browser.test.js"
                 },

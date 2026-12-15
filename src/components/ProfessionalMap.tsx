@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
-import type { Place, Point, Person } from './useNearby'
+import { formatDistance, type Place, type Point, type Person } from './useNearby'
 type Props = {
   place?: Place
   radius: number
@@ -62,8 +62,8 @@ function Pins({ place, radius, items, selected, select }: Props) {
         ' · ' +
         p.categories.join(', ') +
         ' · ' +
-        (p.distanceMeters / 1000).toLocaleString('pt-BR') +
-        ' km '
+        formatDistance(p.distanceMeters) +
+        ' '
       const link = document.createElement('a')
       link.href = '/profissionais/' + p.id
       link.textContent = 'Ver perfil'

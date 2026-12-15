@@ -4,7 +4,7 @@ import { useAccount } from '../layouts/MainLayout'
 import { Card, Avatar } from '../components/ui'
 import { requests } from '../mocks/data'
 import { RecentRequest } from '../components/RecentRequest'
-import { useNearby, initial, radii, type Person } from '../components/useNearby'
+import { useNearby, initial, radii, formatDistance, type Person } from '../components/useNearby'
 import '../components/ProfessionalMap.css'
 const ProfessionalMap = lazy(() => import('../components/ProfessionalMap'))
 const empty: Person[] = []
@@ -113,9 +113,7 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
                     </small>
                     <small>
                       {p.city} / {p.state} ·{' '}
-                      {p.distanceMeters === 0
-                        ? 'menos de 100 m'
-                        : (p.distanceMeters / 1000).toLocaleString('pt-BR') + ' km'}{' '}
+                      {formatDistance(p.distanceMeters)}{' '}
                       até o centro da região
                     </small>
                     {p.startingPrice != null && (

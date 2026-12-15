@@ -59,7 +59,8 @@ O [PostGIS](https://supabase.com/docs/guides/database/extensions/postgis) está 
 
 - VITE_MAP_TILE_URL e VITE_MAP_ATTRIBUTION definem a camada raster e o crédito visível. Configure apenas conteúdo confiável. VITE_DEFAULT_SEARCH_RADIUS_KM aceita 1, 3, 5, 10, 20 ou 50. O padrão é 10.
 - GEOCODING_BASE_URL fica no backend. O adaptador em geocoder.js usa [Photon](https://github.com/komoot/photon) para o Brasil sem chave, com timeout de 6 segundos. Sugestões aguardam 400 ms e usam cache em memória de até 128 consultas por 60 segundos. A consulta reversa não entra no cache.
-- Os serviços públicos são para desenvolvimento de baixo volume. Antes de produção, dimensione e contrate ou hospede os provedores, valide a [política de tiles](https://operations.osmfoundation.org/policies/tiles/), mantenha a atribuição e não faça pré-carregamento em massa. Coordene limites entre réplicas se escalar o backend.
+- Os [dados do OpenStreetMap](https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ) permitem uso comercial sob a ODbL, com [atribuição e obrigações de licença](https://www.openstreetmap.org/copyright). A [política dos tiles públicos](https://operations.osmfoundation.org/policies/tiles/) exige atribuição visível, Referer válido e respeito ao cache. Proíbe pré-carregamento em massa e acesso offline por download antecipado. O serviço pode bloquear acesso sem aviso. Para produção com disponibilidade contratada, configure um provedor compatível com a demanda ou hospede os tiles e atualize o crédito conforme a licença.
+- O [servidor de demonstração Photon](https://github.com/komoot/photon#usage) admite buscas muito ocasionais e não garante disponibilidade. Autocomplete regular em produção requer instância própria ou serviço contratado compatível com a API. Configure GEOCODING_BASE_URL antes de liberar tráfego comercial e coordene os limites de requisição entre réplicas.
 - Em localhost ou HTTPS, o mapa consulta a posição uma vez ao abrir se a permissão já estiver concedida. Para autorizar pela primeira vez, use o botão de localização. O app arredonda a origem para três casas e não salva novas áreas no dispositivo. Áreas antigas podem ser removidas. O armazenamento local é acessível no mesmo navegador. O Photon recebe a consulta digitada ou o ponto arredondado. Os servidores de tiles recebem o IP e a área visualizada. Desabilite logs de query strings em proxies e monitoramento.
 - Antes da publicação, revise idade mínima, consentimento, proteção de dados e segurança dos encontros presenciais.
 
@@ -99,6 +100,7 @@ O centro é arredondado no banco para duas casas. radiusKm da região é inteiro
 
 ```sh
 npm run lint
+npm --prefix backend run lint
 npm run build
 npm --prefix backend run build
 npm --prefix backend test
@@ -108,3 +110,16 @@ npm --prefix backend run test:geo
 ```
 
 O backend executa JavaScript diretamente. Seu build verifica sintaxe e valida o schema Prisma. Os testes de cadastro e login usam rollback. Os testes de navegador requerem Edge instalado e dist atualizado. test:map usa Playwright com dados locais e simula falha de tiles. test:geo faz EXPLAIN ANALYZE somente de leitura e consulta o Photon real para Recife. Reavalie o plano com volume representativo antes de produção.
+
+### Validação da etapa 04 em 15/12/2026
+
+- No projeto existente, a migration 20261215035513 aparece uma vez. PostGIS 3.3.7 em gis, colunas geography(Point,4326) geradas, índices válidos, gatilho area_touch ativo e restrições de raio, coordenadas, unicidade e vínculo com o perfil confirmados. O plano usou service_centers_gist. A tabela sem registros não permite estimar desempenho em escala.
+- A suíte usa dados sintéticos locais no navegador e transações com rollback no Supabase compartilhado. Não há um projeto separado de homologação configurado. Os testes com dois profissionais verificam isolamento por proprietário, publicação, conta e serviço ativos, seleção de região, paginação, limites e filtros combinados. A conferência posterior encontrou zero áreas, zero perfis publicados e zero contas de teste com o domínio example.invalid.
+- A referência independente usa o raio equatorial WGS84 de 6.378.137 m. Os seis raios aceitam o ponto 1 m dentro e excluem o ponto 1 m fora. O banco aplica a cobertura e ordena antes de arredondar. A distância pública tem resolução de 100 m e erro de arredondamento de até 50 m em relação aos pontos utilizados. O arredondamento das coordenadas e a precisão do dispositivo também influenciam o resultado.
+- A busca retorna os centros comerciais com duas casas decimais. O mapa e a lista usam a mesma formatação de distância. Os exemplos de conversas e solicitações não contêm mais coordenadas, avaliações ou distâncias de demonstração e não alimentam os marcadores.
+
+### Pendência de acesso antes de produção
+
+RLS está habilitada em addresses e professional_service_areas. Os papéis anon e authenticated não têm acesso direto. A política area_backend confia em reworker_backend para todas as linhas. A API deve sempre verificar a sessão, o papel e o proprietário. A política não distingue os usuários dos JWT próprios do Reworker.
+
+A conexão local ainda usa postgres, que pode contornar RLS. A role reworker_backend é NOLOGIN e a associação atual não autoriza SET ROLE. Os testes verificaram a autorização da API e os privilégios do catálogo do PostgreSQL, sem executar a aplicação com um login restrito. Antes da publicação, provisionar um login dedicado sem BYPASSRLS, com privilégios herdados de reworker_backend e sem propriedade das tabelas. Separar as credenciais administrativas de migrations, atualizar o segredo DATABASE_URL da API e repetir a suíte com a nova conexão. Não guardar senhas no repositório.

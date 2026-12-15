@@ -13,6 +13,9 @@ export type Person = Point & {
   startingPrice: number | null
 }
 export const radii = [1, 3, 5, 10, 20, 50]
+export function formatDistance(meters: number) {
+  return meters < 100 ? 'menos de 100 m' : (meters / 1000).toLocaleString('pt-BR') + ' km'
+}
 const preset = Number(import.meta.env.VITE_DEFAULT_SEARCH_RADIUS_KM)
 export const initial = {
   radiusKm: String(radii.includes(preset) ? preset : 10),

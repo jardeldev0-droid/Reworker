@@ -47,6 +47,65 @@
     9vw 0 0 -0.15vw #ffffff50;
 }
 
+:root[data-theme="light"] .login-hero {
+  --house-art: url("/casa-clara.png");
+  --house-overlay: 0;
+  --house-position: sticky;
+  --house-height: 100vh;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .login-hero {
+    --house-art: url("/casa-clara.png");
+    --house-overlay: 0;
+    --house-position: sticky;
+    --house-height: 100vh;
+  }
+}
+
+@media (min-width: 761px) {
+  .hero.login-hero {
+    position: var(--house-position, relative);
+    top: 0;
+    height: var(--house-height, auto);
+  }
+
+  .hero.login-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--house-art, none) center / contain no-repeat,
+      linear-gradient(135deg, #fff, #dceeff 55%, #e6efd9);
+    opacity: calc(1 - var(--house-overlay, 1));
+  }
+
+  .hero.login-hero > *,
+  .hero.login-hero::after {
+    opacity: var(--house-overlay, 1);
+  }
+
+  .auth.auth-register {
+    grid-template-columns: min(50%, 100vh) minmax(0, 1fr);
+  }
+
+  .auth-register .hero.login-hero {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .auth-register .login-hero::before {
+    background-size: min(100%, 100vh) auto, cover;
+    background-position: 18% center;
+  }
+
+  @media (min-aspect-ratio: 11/10) {
+    .auth-register .login-hero::before {
+      background-size: cover;
+    }
+  }
+}
+
 .login-hero + .authform {
   background: var(--bg);
   color: var(--text);
@@ -80,6 +139,63 @@
   margin: 0 0 30px;
   font-size: 14px;
   text-align: left;
+}
+
+.login-content .account-type {
+  text-align: left;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.account-type legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.account-type > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.account-type label {
+  position: relative;
+}
+
+.account-type input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.account-type span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  font-size: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.account-type input:hover + span {
+  border-color: var(--primary);
+}
+
+.account-type input:checked + span {
+  color: white;
+  background: light-dark(var(--primary), #1965d8);
+  border-color: transparent;
+}
+
+.account-type input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .login-content .social-login {
@@ -192,3 +308,39 @@
 }
 .terms-check { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5 }
 .login-content .terms-check input { width: 18px; min-height: 18px; flex: none; margin: 0 }
+
+.auth-register .authform {
+  min-width: 0;
+  padding: 32px clamp(16px, 4vw, 40px);
+}
+
+.auth-register .login-content form {
+  gap: 16px;
+}
+
+.auth-register .login-content h2 + p {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 11/10) {
+  .auth.auth-register {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-register .hero.login-hero {
+    display: none;
+  }
+
+  .auth-register .authform > img {
+    display: block;
+    width: min(180px, 65%);
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-register .social-login {
+    font-size: 14px;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+}
