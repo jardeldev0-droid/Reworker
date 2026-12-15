@@ -1,3 +1,9 @@
+.region-search::placeholder {
+  color: light-dark(#687b93, #aab8cc);
+  font-size: clamp(12px, 3.5vw, 14px);
+  opacity: 1;
+}
+
 .geo .map-recenter {
   width: 44px;
   padding: 0;

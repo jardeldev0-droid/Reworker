@@ -8,8 +8,8 @@
     #071627 url("/casa.png") right center / cover no-repeat;
 }
 
-.login-hero img {
-  width: clamp(155px, 19vw, 280px);
+.hero.login-hero img {
+  width: clamp(189px, 23.1vw, 336px);
   margin: 0 0 9vh -1vw;
 }
 

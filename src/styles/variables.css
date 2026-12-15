@@ -1,5 +1,6 @@
 ﻿:root {
   color-scheme: dark;
+  --brand-on-light: invert(.91) sepia(.27) hue-rotate(195deg) saturate(2.5) brightness(.48) contrast(.92);
   --bg: light-dark(#F4F7FC, #080D18);
   --panel: light-dark(#FFFFFF, #111C30);
   --field: light-dark(#E8F0FC, #111C30);
@@ -15,8 +16,14 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
+.sidebar > .symbol,
+.authform > img {
+  filter: var(--brand-filter, none);
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
+  --brand-filter: var(--brand-on-light);
   --hover-brightness: 0.95;
   accent-color: var(--primary);
 }
@@ -24,6 +31,7 @@
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
     color-scheme: light;
+    --brand-filter: var(--brand-on-light);
     --hover-brightness: 0.95;
     accent-color: var(--primary);
   }

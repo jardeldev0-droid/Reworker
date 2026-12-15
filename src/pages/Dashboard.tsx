@@ -27,14 +27,15 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
               </button>
             </div>
             <label className="field">
-              Cidade, UF, bairro, CEP ou endereço
               <input
+                className="region-search"
+                aria-label="Cidade, UF, bairro, CEP ou endereço"
                 type="search"
                 autoComplete="off"
                 disabled={busy}
                 value={m.query}
                 onChange={(e) => m.type(e.target.value)}
-                placeholder="Pesquise uma região"
+                placeholder="Cidade, UF, bairro, CEP ou endereço"
               />
             </label>
             <div aria-live="polite">
