@@ -1,4 +1,11 @@
-﻿import { useEffect, useState } from "react";
+import { useResource } from "../components/chat/Communication";
+import { money, days } from "../pages/professional/model";
+import { lazy, Suspense } from "react";
+const Gallery = lazy(() =>
+  import("./professional/Editors").then((m) => ({ default: m.Gallery })),
+);
+import "./professional/panel.css";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { CategoryCard } from "../components/services/CategoryCard";
 import { ServicePicker } from "../components/services/ServicePicker";
@@ -11,67 +18,134 @@ import {
 } from "../services/professionalService";
 
 export function Catalog({ services = false }: { services?: boolean }) {
-  const { categories } = useAccount();
-  const [params, setParams] = useSearchParams();
   const { id } = useParams();
+  const { categories, user } = useAccount();
+  const booking = useResource<{ enabled: boolean }>(
+    id && user.role === "CLIENT" ? "/booking-access" : "",
+    0,
+  );
+  const [params, setParams] = useSearchParams();
+
   const cat = params.get("category");
-  const q = (params.get("q") || "").toLowerCase();
-  const [people, setPeople] = useState<PublicProfile[]>();
+  const [list, setPeople] = useState<PublicProfile[]>();
   const [error, setError] = useState("");
+  const [next, more] = useState(false);
+  const page = Number(params.get("page")) || 1;
+  function filter(changes: Record<string, string>) {
+    const updated = new URLSearchParams(params);
+    updated.delete("page");
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) updated.set(k, v);
+      else updated.delete(k);
+    }
+    setParams(updated);
+  }
   useEffect(() => {
-    if (!services && (id || !params.has("nearby")))
-      professionalService
-        .list()
-        .then(setPeople)
-        .catch((e) => setError(e.message));
+    if (services || (!id && params.has("nearby"))) return;
+    const ctrl = new AbortController();
+    setError("");
+    setPeople(undefined);
+    const timer = setTimeout(async () => {
+      try {
+        const rows = id
+          ? [await professionalService.detail(id, ctrl.signal)]
+          : await professionalService.list(params, ctrl.signal);
+        if (!ctrl.signal.aborted) {
+          setPeople(rows);
+          more(rows.length === 12);
+        }
+      } catch (e) {
+        if (!ctrl.signal.aborted) setError((e as Error).message);
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [services, params, id]);
-  const list = people?.filter((p) => {
-    if (id) return p.id === id;
-    return p.professional_services.some(
-      (s) =>
-        (!cat || s.category_id === cat) &&
-        (
-          p.users.name +
-          " " +
-          categories.find((c) => c.id === s.category_id)?.name
-        )
-          .toLowerCase()
-          .includes(q),
-    );
-  });
   if (!services && !id && params.has("nearby"))
     return <Dashboard catalog category={cat || ""} />;
   return (
     <>
-      {!services && !id && (
-        <Link
-          className="button"
-          to={"?nearby=1" + (cat ? "&category=" + encodeURIComponent(cat) : "")}
-        >
-          Buscar por proximidade
-        </Link>
-      )}
-      {!services && <h1>{id ? "Perfil profissional" : "Profissionais"}</h1>}
+      {id && <h1>Perfil profissional</h1>}
       {id ? (
         <Link to="/profissionais">Voltar ao catálogo</Link>
-      ) : services ? (
+      ) : (
         <ServicePicker
           categories={categories}
           selected={cat || ""}
-          onSelect={(category) => setParams(category ? { category } : {})}
+          onSelect={(category) => filter({ category })}
         />
-      ) : (
-        <div className="tabs">
-          {[{ id: "", name: "Todos" }, ...categories].map((c) => (
+      )}
+      {!services && !id && (
+        <details className="card proPanel">
+          <summary>Filtros e ordenação</summary>
+          <form
+            className="prGrid"
+            key={params.toString()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              filter(
+                Object.fromEntries(new FormData(e.currentTarget)) as Record<
+                  string,
+                  string
+                >,
+              );
+            }}
+          >
+            {Object.entries({
+              q: "Nome ou especialidade",
+              city: "Cidade",
+              state: "UF",
+              experience: "Experiência mínima (anos)",
+              minPrice: "Preço mínimo (R$)",
+              maxPrice: "Preço máximo (R$)",
+            }).map(([k, v], i) => (
+              <label key={k}>
+                {v}
+                <input
+                  name={k}
+                  type={i < 3 ? "text" : "number"}
+                  step={i > 3 ? ".01" : "1"}
+                  min="0"
+                  maxLength={k === "state" ? 2 : 100}
+                  defaultValue={params.get(k) || ""}
+                />
+              </label>
+            ))}
+            <label>
+              Disponibilidade
+              <select
+                name="availability"
+                defaultValue={params.get("availability") || ""}
+              >
+                <option value="">Todas</option>
+                <option value="AVAILABLE">Disponível</option>
+                <option value="BUSY">Ocupado</option>
+                <option value="OFFLINE">Indisponível</option>
+              </select>
+            </label>
+            <label>
+              Ordenar
+              <select name="sort" defaultValue={params.get("sort") || "name"}>
+                <option value="name">Nome</option>
+                <option value="price">Menor preço</option>
+                <option value="experience">Maior experiência</option>
+              </select>
+            </label>
+            <button>Aplicar filtros</button>
             <button
-              key={c.id}
-              className={(cat || "") === c.id ? "" : "secondary"}
-              onClick={() => setParams(c.id ? { category: c.id } : {})}
+              type="button"
+              className="secondary"
+              onClick={() => setParams({})}
             >
-              {c.name}
+              Limpar filtros
             </button>
-          ))}
-        </div>
+          </form>
+          <Link to={"?nearby=1" + (cat ? "&category=" + cat : "")}>
+            Ordenar por proximidade no mapa
+          </Link>
+        </details>
       )}
       {services ? (
         <div className="catalog">
@@ -89,7 +163,11 @@ export function Catalog({ services = false }: { services?: boolean }) {
         list.map((p) => (
           <Card key={p.id}>
             <div className="professional">
-              <Avatar name={p.users.name} />
+              {p.photo ? (
+                <img className="avatar" src={p.photo} alt="" />
+              ) : (
+                <Avatar name={p.users.name} />
+              )}
               <div className="grow">
                 <strong>{p.users.name}</strong>
                 <small>
@@ -114,8 +192,37 @@ export function Catalog({ services = false }: { services?: boolean }) {
               </span>
               {!id && <Link to={"/profissionais/" + p.id}>Perfil</Link>}
             </div>
+            <p>
+              {p.regions.map((r) => r.city + " / " + r.state).join(" · ")} ·{" "}
+              {p.experience_years} anos de experiência
+            </p>
+            {p.professional_services.map((s) => (
+              <p key={s.category_id}>
+                <strong>{s.name}</strong> · {money(s)}{" "}
+                {id && <small>{s.description}</small>}
+              </p>
+            ))}
+            {id && (
+              <div className="proPanel">
+                <h3>Horários de trabalho · Recife</h3>
+                {p.week?.map((w) => (
+                  <p key={w.weekday + w.start}>
+                    {days[w.weekday]} · {w.start}–{w.end}
+                  </p>
+                ))}
+                <h3>Portfólio</h3>
+                <Suspense fallback="Carregando…">
+                  <Gallery works={p.portfolio || []} />
+                </Suspense>
+              </div>
+            )}
             {id && (
               <>
+                {booking.data?.enabled && (
+                  <Link className="button" to={"/solicitar-servico/" + p.id}>
+                    Solicitar serviço
+                  </Link>
+                )}
                 <p>{p.bio || "Sem apresentação."}</p>
                 <small>
                   {p.verification_status === "VERIFIED"
@@ -128,6 +235,23 @@ export function Catalog({ services = false }: { services?: boolean }) {
         ))
       ) : (
         <EmptyState>Nenhum perfil encontrado.</EmptyState>
+      )}
+      {!services && !id && !params.has("nearby") && (
+        <div className="prRow">
+          {page > 1 && (
+            <button
+              className="secondary"
+              onClick={() => filter({ page: String(page - 1) })}
+            >
+              Anterior
+            </button>
+          )}
+          {next && list && (
+            <button onClick={() => filter({ page: String(page + 1) })}>
+              Próxima página
+            </button>
+          )}
+        </div>
       )}
     </>
   );

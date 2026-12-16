@@ -1,4 +1,8 @@
-﻿import { geoRoutes } from './geo.js'
+import {bookingRoutes} from './bookings/routes.js'
+import {professionalRoutes} from './professional/routes.js'
+import {media} from './professional/media.js'
+﻿import { chatRoutes, allowed } from './chat/routes.js'
+import { geoRoutes } from './geo.js'
 import express from 'express'
 import { linkedinRoutes } from './linkedin.js'
 import cors from 'cors'
@@ -139,17 +143,7 @@ export function createApp(db) {
   })
 
   api.get('/me', async (req, res) => {
-    res.json(await db.users.findUniqueOrThrow({ where: { id: req.userId }, select: personal }))
-  })
-
-  api.patch('/me/avatar', async (req, res) => {
-    const { avatar_url } = z.strictObject({
-      avatar_url: z.string().max(15000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/),
-    }).parse(req.body)
-    await db.users.update({
-      where: { id: req.userId }, data: { avatar_url }, select: { id: true },
-    })
-    res.status(204).end()
+    res.json(await media(db).photo(await db.users.findUniqueOrThrow({ where: { id: req.userId }, select: personal })))
   })
 
   api.patch('/me', async (req, res) => {
@@ -174,7 +168,7 @@ export function createApp(db) {
       })
       return tx.users.findUniqueOrThrow({ where, select: personal })
     })
-    res.json(result)
+    res.json(await media(db).photo(result))
   })
 
   api.get('/categories', async (req, res) => {
@@ -183,9 +177,13 @@ export function createApp(db) {
       select: { id: true, name: true, slug: true, description: true, icon: true },
     }))
   })
+  api.get('/communication', async (req,res)=>res.json({enabled:await allowed(db,req.userId)}))
+  api.use(bookingRoutes(db))
+  api.use(chatRoutes(db))
   const geography = express.Router()
   geoRoutes(geography, db)
   api.use(geography)
+  api.use(professionalRoutes(db))
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
     if (err instanceof z.ZodError || err.status === 400 || err.message === 'CATEGORY')

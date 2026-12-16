@@ -2,8 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../layouts/MainLayout'
 import { Card, Avatar } from '../components/ui'
-import { requests } from '../mocks/data'
-import { RecentRequest } from '../components/RecentRequest'
+import {RequestList} from './Requests'
 import { useNearby, initial, radii, formatDistance, type Person } from '../components/useNearby'
 import '../components/ProfessionalMap.css'
 const ProfessionalMap = lazy(() => import('../components/ProfessionalMap'))
@@ -214,13 +213,7 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
           {!catalog && (
             <Card>
               <h3>Solicitações recentes</h3>
-              <small>Exemplos demonstrativos</small>
-              <div className="recent-requests">
-                {requests.map((r) => (
-                  <RecentRequest key={r.id} request={r} />
-                ))}
-              </div>
-              <Link to="/agenda">Ver todas as solicitações</Link>
+              <RequestList/>
             </Card>
           )}
         </div>{' '}

@@ -33,6 +33,8 @@
   font-weight: 600;
 }
 
+
+
 .account-photo img {
   width: 44px;
   height: 44px;
@@ -47,4 +49,80 @@
   padding: 2px;
   background: var(--panel);
   border-radius: 50%;
+}
+
+.sidebar .sidebottom { min-width: 0; }
+.client-account, .client-summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  padding: 9px 6px;
+  color: var(--text);
+  background: transparent;
+  width: 100%;
+}
+.client-account:hover, .client-account:has(+ :popover-open) {
+  background: var(--highlight);
+  color: var(--accent);
+  filter: none;
+}
+.client-account:has(+ :popover-open) svg { transform: rotate(180deg); }
+.client-account strong, .client-summary strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.client-avatar, .client-avatar img {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--highlight);
+  color: var(--accent);
+  font-size: 12px;
+}
+.client-options {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(260px, 100vw - 16px);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 8px 30px light-dark(rgb(15 23 42 / 14%), rgb(0 0 0 / 38%));
+  overflow: auto;
+}
+.client-summary, .client-options hr {
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.client-summary small { color: var(--muted); }
+.client-options hr { margin: 6px 8px; }
+.client-options :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  background: transparent;
+  color: inherit;
+  border-radius: 9px;
+  text-decoration: none;
+}
+.client-options :is(a, button):is(:hover, :focus-visible) {
+  background: var(--highlight);
+  color: var(--accent);
+  filter: none;
 }

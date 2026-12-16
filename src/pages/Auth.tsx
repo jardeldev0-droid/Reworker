@@ -135,7 +135,7 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
               await authService.submit(register, data);
               navigate(
                 data.get("role") === "PROFESSIONAL"
-                  ? "/configuracoes"
+                  ? "/professional/onboarding"
                   : "/dashboard",
                 { replace: true },
               );
@@ -179,7 +179,8 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
               {!linkedin && (
                 <Input
                   name="cpf"
-                  label="CPF (opcional)"
+                  required={professional}
+                  label={professional ? "CPF" : "CPF (opcional)"}
                   inputMode="numeric"
                   placeholder="000.000.000-00"
                 />
@@ -215,13 +216,22 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
               </button>
             </div>
           )}
+          {register && professional && !linkedin && (
+            <Input
+              required
+              name="confirmPassword"
+              type="password"
+              label="Confirmar senha"
+              autoComplete="new-password"
+              minLength={8}
+            />
+          )}
           {!register && <Link to="/recuperar-senha">Esqueceu sua senha?</Link>}
           {register && (
             <label className="terms-check">
               <input type="checkbox" name="terms" required />
               Aceito os termos de teste (v1). Os dados ficam salvos no ambiente
-              de testes. Nome, bio e serviços dos profissionais ficam visíveis a
-              usuários cadastrados.
+              de testes. A publicação do perfil profissional depende de revisão.
             </label>
           )}
           <Button disabled={busy} type="submit">

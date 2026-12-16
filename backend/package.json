@@ -1,30 +1,41 @@
 {
-    "name":  "reworker-api",
-    "private":  true,
-    "type":  "module",
-    "scripts":  {
-                    "dev":  "node --watch --env-file=.env server.js",
-                    "start":  "node --env-file=.env server.js",
-                    "build": "node --check server.js && node --check app.js && node --check geo.js && node --check geocoder.js && node --check geoRepository.js && prisma validate",
-                    "test:map": "node --test map.test.js",
-                    "test:geo": "node --env-file=.env geoCheck.js",
-                    "lint": "eslint .",
-                    "test":  "node --env-file=.env --test integration.test.js geocoder.test.js",
-                    "generate":  "prisma generate",
-                    "test:browser":  "node --env-file=.env --test browser.test.js"
-                },
-    "dependencies":  {
-                         "@prisma/client":  "6.19.0",
-                         "express":  "^5.1.0",
-                         "cors":  "^2.8.5",
-                         "cookie-parser":  "^1.4.7",
-                         "jsonwebtoken":  "^9.0.2",
-                         "express-rate-limit":  "^8.1.0",
-                         "bcryptjs":  "^3.0.2",
-                         "zod":  "^4.0.0"
-                     },
-    "devDependencies":  {
-                            "prisma":  "6.19.0",
-                            "supertest":  "^7.1.4"
-                        }
+    "name": "reworker-api",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "node --watch --env-file=.env server.js",
+        "start": "node --env-file=.env server.js",
+        "test:bookings": "node --test bookings/*.test.js",
+        "build": "node --check bookings/routes.js && node --check bookings/service.js && node --check bookings/repository.js && node --check bookings/stateMachine.js && node --check bookings/availability.js && node --check server.js && node --check app.js && node --check geo.js && node --check geocoder.js && node --check geoRepository.js && prisma validate && node --check chat/routes.js && node --check chat/realtime.js && node --check chat/events.js && node --check chat/storage.js && node --check professional/routes.js && node --check professional/repository.js && node --check professional/media.js && node --check professional/validation.js",
+        "test:map": "node --test map.test.js",
+        "test:geo": "node --env-file=.env geoCheck.js",
+        "lint": "eslint .",
+        "test": "node --env-file=.env --test integration.test.js geocoder.test.js",
+        "generate": "prisma generate",
+        "test:browser": "node --env-file=.env --test browser.test.js",
+        "test:chat": "node --test chat/chat.test.js",
+        "test:professional": "node --test professional/api.test.js",
+        "test:professional:ui": "node --test professional/ui.test.js"
+    },
+    "dependencies": {
+        "@prisma/client": "6.19.0",
+        "@supabase/supabase-js": "2.120.1",
+        "bcryptjs": "^3.0.2",
+        "cookie": "2.0.2",
+        "cookie-parser": "^1.4.7",
+        "cors": "^2.8.5",
+        "express": "^5.1.0",
+        "express-rate-limit": "^8.1.0",
+        "jsonwebtoken": "^9.0.2",
+        "multer": "2.5.0",
+        "sharp": "0.35.6",
+        "ws": "8.23.2",
+        "zod": "^4.0.0"
+    },
+    "devDependencies": {
+        "@electric-sql/pglite": "^0.6.3",
+        "pg": "8.16.3",
+        "prisma": "6.19.0",
+        "supertest": "^7.1.4"
+    }
 }

@@ -25,7 +25,12 @@ export const authService = {
       : api<void>('/auth/login', 'POST', data)
   },
   me: () => api<Account>('/me'),
-  setAvatar: (avatar_url: string) => api<void>('/me/avatar', 'PATCH', { avatar_url }),
+  setAvatar: (file: File) => {
+    const data = new FormData()
+    data.set('image', file)
+    return api<void>('/me/avatar', 'PATCH', data)
+  },
+  removeAvatar: () => api<void>('/me/avatar', 'DELETE'),
   update: (data: object) => api<Account>('/me', 'PATCH', data),
   logout: () => api<void>('/auth/logout', 'POST'),
 }

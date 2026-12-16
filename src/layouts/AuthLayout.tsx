@@ -3,11 +3,12 @@ import { Zap, CalendarDays, ShieldCheck } from "lucide-react";
 import "./AuthLayout.css";
 
 export function AuthLayout() {
+  const isLogin = useMatch("/login");
   const showHouse = !useMatch("/recuperar-senha");
   const isRegister = useMatch("/cadastro");
 
   return (
-    <div className={isRegister ? "auth auth-register" : "auth"}>
+    <div className={isRegister ? "auth auth-register" : isLogin ? "auth auth-login" : "auth"}>
       <section className={showHouse ? "hero login-hero" : "hero"}>
         <img src="/logos/wordmark.webp" alt="Reworker" />
         <h1>

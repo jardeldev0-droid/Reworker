@@ -123,3 +123,93 @@ O backend executa JavaScript diretamente. Seu build verifica sintaxe e valida o 
 RLS está habilitada em addresses e professional_service_areas. Os papéis anon e authenticated não têm acesso direto. A política area_backend confia em reworker_backend para todas as linhas. A API deve sempre verificar a sessão, o papel e o proprietário. A política não distingue os usuários dos JWT próprios do Reworker.
 
 A conexão local ainda usa postgres, que pode contornar RLS. A role reworker_backend é NOLOGIN e a associação atual não autoriza SET ROLE. Os testes verificaram a autorização da API e os privilégios do catálogo do PostgreSQL, sem executar a aplicação com um login restrito. Antes da publicação, provisionar um login dedicado sem BYPASSRLS, com privilégios herdados de reworker_backend e sem propriedade das tabelas. Separar as credenciais administrativas de migrations, atualizar o segredo DATABASE_URL da API e repetir a suíte com a nova conexão. Não guardar senhas no repositório.
+
+## Etapa 06 — Conversas e notificações
+
+A branch local `feat/etapa-06-realtime-chat-notifications` partiu da Etapa 04. O GitHub consultado tinha apenas essa base e main. A Etapa 05 passou a persistir solicitações, orçamentos, histórico e reservas em rw_booking e conecta a agenda à API em ambiente de testes autorizado. Nenhuma mensagem de demonstração é exibida pela aplicação.
+
+### Instalação e teste local
+
+Use Node 24 ou posterior compatível com as dependências e Edge para os testes visuais. Na raiz, execute os comandos abaixo. Os testes de chat usam PGlite descartável, chaves JWT aleatórias, dados sintéticos e Storage simulado. Não exigem login no Supabase.
+
+```sh
+npm ci
+npm --prefix backend ci
+npm run build
+npm run lint
+npm --prefix backend run lint
+npm --prefix backend run test:chat
+cd backend
+node --test chat/ui.test.js map.test.js geocoder.test.js linkedin.test.js
+```
+
+Para iniciar a aplicação, configure os arquivos de ambiente locais a partir dos exemplos. Troque credenciais de banco e segredos JWT expostos antes de conectar. Preserve o Session pooler IPv4 com porta 5432 e validação de certificado. Use login dedicado que herde reworker_backend sem BYPASSRLS. Não coloque chaves em variáveis VITE_. Não execute as suítes legadas de integração com credenciais reais de produção.
+
+```sh
+npm --prefix backend run generate
+npm --prefix backend run build
+npm --prefix backend start
+# Em outro terminal, na raiz
+npm run dev
+```
+
+O padrão é CHAT_MODE=disabled. Produção nega o chat mesmo com a opção de testes. Em ambiente isolado, use CHAT_MODE=synthetic. Um administrador deve cadastrar somente contas sintéticas em rw_chat.synthetic_users e pares de teste em request_links(id,client_id,professional_id,service). O campo service é o nome público do serviço, sem detalhes privados. A API não tem permissão para cadastrar pares nem aprovar imagens. O arquivo backend/chat/chat.test.js contém o exemplo executável. Para comunicação real ainda faltam regras de idade, consentimento, moderação, suporte, retenção e segurança dos atendimentos. Não há criptografia ponta a ponta.
+
+### Banco e arquivos privados
+
+No projeto ychtjkibkypfixcvymfn, as migrations abaixo já estão aplicadas. Não as reaplique. O schema privado usa SQL parametrizado pelo Prisma. A estrutura pública ganhou user_preferences.chat_options, sem substituir as preferências existentes.
+
+- `20261215195719_rw_chat.sql` cria synthetic_users, approved_images, request_links, conversations, conversation_participants, messages, message_attachments, orphan_queue, notifications, notification_outbox, user_blocks e message_reports. O par autorizado é validado por trigger. Uma conversa por vínculo, duas pessoas. Os cursores read_seq e delivered_seq guardam o avanço individual e dispensam uma tabela de recibos. Mensagens usam sequência, UUID e chave única por conversa, remetente e clientId.
+- `20261215200540_rw_chat_bucket.sql` cria chat-attachments privado. Até três arquivos JPEG, PNG ou WebP de 5 MiB cada. Aprove apenas imagens sintéticas revisadas, sem documentos, gravando o SHA-256 hexadecimal dos bytes originais em approved_images. Sharp verifica e decodifica a imagem, limita pixels, remove metadados e converte para WebP. A chave usa conversa/mensagem/UUID.webp. A URL assinada vale 60 s e deve ser tratada como segredo temporário. A fila orphan_queue reserva objetos antes do envio e remove falhas após uma hora. Exclusão lógica preserva evidências, inclusive os objetos referenciados.
+- RLS habilitada nas 12 tabelas. Sem acesso para anon ou authenticated. A política permite operações da role de servidor conforme os grants. A API confere o participante, remetente e dono de cada operação. A role não distingue usuários JWT. A função privada dispatch tem caminho de busca fixo e autorização limitada ao servidor. Não exponha rw_chat à Data API.
+
+### Integração de contratação e área profissional
+
+A [Etapa 05](ETAPA-05.md) registra as contratações no schema privado rw_booking. A FK composta de rw_chat.request_links valida os dois participantes. O serviço registra a transição e chama serviceEvent na mesma transação. O endpoint POST /api/v1/requests/:id/conversation recupera a conversa com autorização por participante.
+
+Os eventos são REQUEST_EXPIRED, QUOTE_EXPIRED, RESCHEDULE_PROPOSED, RESCHEDULE_REJECTED, REQUEST_CREATED, REQUEST_ACCEPTED, REQUEST_REJECTED, QUOTE_RECEIVED, QUOTE_ACCEPTED, QUOTE_REJECTED, BOOKING_CREATED, BOOKING_RESCHEDULED, SERVICE_STARTED, COMPLETION_REQUESTED, SERVICE_COMPLETED, SERVICE_CANCELLED e SYSTEM. Só o serviço interno grava SYSTEM. A criação ou alteração da agenda programa BOOKING_REMINDER para 24 h e 1 h antes, se ainda houver tempo. Reagendamento, cancelamento, início e encerramento invalidam pendências. Lembretes podem ser desativados nas preferências. Recusa, conclusão e cancelamento encerram a conversa. Bloqueio não altera a contratação.
+
+### Distribuição e confiabilidade
+
+O navegador usa um WebSocket /api/v1/live por aba. O servidor valida Origin, cookie HttpOnly rw_access, assinatura, expiração, sessão e usuário ativo. Revalida a sessão durante a conexão. Use HTTPS e WSS. A autenticação própria não é repassada ao Supabase. Para usar o canal privado de servidor rw06:internal, configure SUPABASE_URL=https://ychtjkibkypfixcvymfn.supabase.co e uma nova SUPABASE_SECRET_KEY somente no backend, além de REALTIME_ENABLED=true. Verifique a restrição de canais públicos no painel antes da implantação. Nenhum navegador recebe a chave. Sem a chave, apenas o transporte local funciona, sem upload.
+
+A gravação de mensagens e eventos usa outbox transacional. Cada worker retira linhas com FOR UPDATE SKIP LOCKED, persiste notificações deduplicadas e solicita Broadcast privado no mesmo commit. Os sinais internos sync identificam destinatário e evento. O cliente recebe invalidações sem texto e refaz consultas REST. Eventos internos abrangem NEW_MESSAGE, message.created, message.updated, message.deleted, message.delivered, message.read, notification.read e conversation.updated. Digitação usa {conversation,typing} com limitação e expiração, sem persistência. Não há Presence nem rastreamento de localização.
+
+Em caso de falha, o worker aumenta o intervalo exponencialmente até oito tentativas. Para monitorar, consulte `select id,attempts,last_error from rw_chat.notification_outbox where processed_at is null and attempts>=8`. Investigue a causa antes de reprogramar os mesmos IDs. A reconexão usa espera progressiva até 30 s, renovação pela API, deduplicação e recuperação das páginas carregadas. Sem Realtime há sincronização REST a cada 20 s em aba visível. A leitura exige a conversa aberta, foco, visibilidade e fim do histórico em tela. Avisos locais são opcionais e genéricos. Web Push com aplicativo fechado continua pendente.
+
+### Contratos REST
+
+Todas as rotas abaixo têm prefixo /api/v1. Escritas exigem a origem configurada e sessão válida. GET communication informa enabled. Listas retornam até 40 itens. Respostas 401 indicam sessão inválida, 403 indisponibilidade ou restrição, 404 recurso ausente ou inacessível, 400 dados inválidos e 429 limite excedido.
+
+| Método | Caminho | Entrada ou resultado |
+| --- | --- | --- |
+| GET | conversations, conversations/:id | Lista com after=UUID ou detalhe |
+| POST | requests/:id/conversation | Retorna {id} de vínculo autorizado |
+| POST | conversations/:id/archive, conversations/:id/unarchive | Arquivamento individual |
+| PATCH | conversations/:id/preferences | {muted} |
+| GET | conversations/:id/messages | before=seq, mais recentes primeiro |
+| POST | conversations/:id/messages | {clientId,content,reply?}, máximo 4.000 caracteres, retorna {id} |
+| POST | conversations/:id/attachments | multipart com clientId, content, reply opcional e images repetido |
+| GET | messages/:id/attachments | Lista de URLs temporárias |
+| PATCH, DELETE | messages/:id | {content} ou remoção lógica pelo autor |
+| POST | messages/:id/delivered, conversations/:id/read | Sem corpo para entrega, {messageId} para leitura |
+| GET | notifications, notifications/unread-count | before=seq ou {count} |
+| POST | notifications/:id/read, notifications/read-all, notifications/:id/archive | Apenas do destinatário |
+| GET, PATCH | notifications/preferences | Booleanos messages, requests, quotes, bookings, reminders e browser. Avisos essenciais permanecem ligados |
+| GET | users/me/blocks | Bloqueios próprios |
+| POST, DELETE | users/:id/block | Bloquear ou desbloquear um participante |
+| POST | messages/:id/report | {reason,description?}. SPAM, HARASSMENT, FRAUD, INAPPROPRIATE_CONTENT, PRIVACY_VIOLATION ou OTHER |
+
+A denúncia preserva o conteúdo em evidence, com status OPEN e referência à mensagem. A análise administrativa e o encaminhamento ao suporte dependem das Etapas 07 e 09. Não há endpoint de leitura de denúncias para participantes.
+
+Referências de implementação incluem o [changelog](https://supabase.com/changelog.md), a [autorização Realtime](https://supabase.com/docs/guides/realtime/authorization), o [Broadcast](https://supabase.com/docs/guides/realtime/broadcast) e a [criação de buckets privados](https://supabase.com/docs/guides/storage/buckets/creating-buckets).
+
+## Etapa 03 — Área profissional
+
+Veja [ETAPA-03.md](ETAPA-03.md) para instalação, testes, endpoints, publicação, Storage e limites de integração. O cadastro profissional com senha requer CPF e confirmação. O painel está em /professional/dashboard e o assistente em /professional/onboarding. O catálogo exige aprovação de segurança, verificação e publicação. Solicitar revisão não publica o perfil. A agenda inclui as reservas quando bookingsEnabled está ativo.
+
+A migration 20261215202125_professional_workspace já foi aplicada. Não reaplique. Antes de iniciar a API, substitua as credenciais expostas. Para verificar localmente com contas sintéticas, execute `npm run build`, `npm --prefix backend run test:professional` e `npm --prefix backend run test:professional:ui`.
+
+## Etapa 05 — Contratação
+
+Veja [ETAPA-05.md](ETAPA-05.md) para contratos, testes, migração aplicada e limites de homologação. Os modos de contratação e comunicação permanecem desativados por padrão. Os testes usam somente contas sintéticas isoladas. A implantação remota das tabelas não habilita o fluxo para usuários reais.

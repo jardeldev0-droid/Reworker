@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Menu } from "lucide-react";
+import { NotificationBell } from "../chat/Communication";
 export function SearchBar() {
   const ref = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
@@ -35,13 +36,24 @@ export function SearchBar() {
     </form>
   );
 }
-export function Header({ onMenu }: { onMenu: () => void }) {
+export function Header({
+  onMenu,
+  professional,
+}: {
+  professional?: boolean;
+  onMenu: () => void;
+}) {
   return (
     <header>
       <button className="mobile" aria-label="Abrir menu" onClick={onMenu}>
         <Menu />
       </button>
-      <SearchBar />
+      {professional ? (
+        <strong style={{ marginRight: "auto" }}>Área profissional</strong>
+      ) : (
+        <SearchBar />
+      )}
+      <NotificationBell />
     </header>
   );
 }

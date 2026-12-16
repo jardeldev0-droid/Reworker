@@ -14,12 +14,14 @@ const phone = z.string().trim().transform(v => v.replace(/[() -]/g, ''))
   .transform(v => /^\d{10,11}$/.test(v) ? '+55' + v : v)
   .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/))
 const contact = { name: z.string().trim().min(2).max(100), phone }
-export const registration = z.strictObject({
+export const registrationFields = z.strictObject({
   ...contact, email, cpf: cpf.optional(),
   password: z.string().min(8).refine(v => Buffer.byteLength(v) <= 72),
+  confirmPassword: z.string().optional(),
   role: z.enum(['CLIENT','PROFESSIONAL']),
   terms: z.literal(true),
 })
+export const registration=registrationFields.refine(v=>v.role!=='PROFESSIONAL'||(!!v.cpf&&v.confirmPassword===v.password)).transform(v=>{delete v.confirmPassword;return v})
 export const login = z.strictObject({
   identifier: z.union([email, cpf]),
   password: z.string().min(1).refine(v => Buffer.byteLength(v) <= 72),

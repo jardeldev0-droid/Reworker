@@ -1,16 +1,13 @@
 import { Prisma } from '@prisma/client'
 const { sql, empty } = Prisma
-const visible = sql`p.is_published and p.verification_status <> 'REJECTED' and u.is_active and u.role='PROFESSIONAL' and s.is_active and c.is_active`
+const visible = sql`p.is_published and p.verification_status='VERIFIED' and p.safety_approved_at is not null and p.disabled_at is null
+ and p.display_name is not null and nullif(trim(p.bio),'') is not null and p.experience_years is not null
+ and nullif(trim(s.description),'') is not null and (s.base_price is not null or s.pricing='QUOTE')
+ and exists(select 1 from professional_availability w where w.professional_id=p.id)
+ and exists(select 1 from professional_services x join service_categories k on k.id=x.category_id where x.professional_id=p.id and x.category_id=p.primary_category_id and x.is_active and k.is_active) and u.is_active and u.role='PROFESSIONAL' and s.is_active and c.is_active`
 const joins = sql`from professional_profiles p join users u on u.id=p.user_id
  join professional_services s on s.professional_id=p.id join service_categories c on c.id=s.category_id`
 const name = sql`coalesce(nullif(trim(p.display_name),''),split_part(trim(u.name),' ',1))`
-
-export function catalog(db) {
-  return db.$queryRaw`select p.id,p.bio,p.availability_status,p.verification_status,p.hourly_rate,p.experience_years,
- json_build_object('name',${name}) users,
- json_agg(json_build_object('category_id',c.id,'description',s.description,'base_price',s.base_price)) professional_services
- ${joins} where ${visible} group by p.id,u.id order by ${name}`
-}
 
 export function nearbyQuery(f) {
   const point = sql`gis.st_setsrid(gis.st_makepoint(${f.longitude}::float8,${f.latitude}::float8),4326)::gis.geography`
@@ -32,7 +29,7 @@ export function nearbyQuery(f) {
  ${f.maxPrice != null ? sql`and s.base_price<=${f.maxPrice}::numeric` : empty}
  ${f.experience != null ? sql`and p.experience_years>=${f.experience}` : empty}
  group by p.id,u.id,a.id order by p.id,meters,a.id)
- select id,name,availability,experience,"startingPrice",categories,city,state,latitude,longitude,"radiusKm",
+ select id,name,availability,experience,"startingPrice",categories,city,state,round(latitude::numeric,2)::float8 as latitude,round(longitude::numeric,2)::float8 as longitude,"radiusKm",
  round(meters/100)*100 as "distanceMeters" from matches order by meters,id
  limit ${f.limit + 1} offset ${(f.page - 1) * f.limit}`
 }

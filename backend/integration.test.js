@@ -37,6 +37,7 @@ test('Autenticação, permissões e proximidade PostGIS com rollback', async (t)
             phone: '+55819' + randomInt(10000000, 99999999),
             ...(role === 'CLIENT' ? { cpf: '529.982.247-25' } : {}),
           }
+          if(role==='PROFESSIONAL')Object.assign(data,{cpf:'11144477735',confirmPassword:data.password})
           await agent
             .post(api + '/auth/register')
             .send({ ...data, terms: false })
@@ -116,6 +117,12 @@ test('Autenticação, permissões e proximidade PostGIS com rollback', async (t)
               .patch(areas + '/' + a.id)
               .send({ isActive: false })
               .expect(200)
+            const approveFixture=async pro=>{
+              await tx.$executeRaw`insert into professional_availability(professional_id,weekday,start_time,end_time) values(${pro}::uuid,1,'08:00','12:00')`
+              await tx.$executeRaw`update professional_services set description='Teste' where professional_id=${pro}::uuid`
+              await tx.$executeRaw`update professional_profiles set bio='Teste',verification_status='VERIFIED',safety_approved_at=now(),primary_category_id=${categories[0].id}::uuid where id=${pro}::uuid`
+            }
+            await approveFixture(pid)
             await tx.$executeRaw`update professional_profiles set is_published=true,display_name='Teste',experience_years=3,service_city='Teste',service_state='PE',hourly_rate=30 where id=${pid}::uuid`
             await tx.$executeRaw`update professional_services set base_price=30 where professional_id=${pid}::uuid`
             await agent
@@ -195,7 +202,7 @@ test('Autenticação, permissões e proximidade PostGIS com rollback', async (t)
             const otherEmail = randomUUID() + '@example.invalid'
             emails.push(otherEmail)
             await other.post(api + '/auth/register').send({
-              ...data, email: otherEmail, phone: '+55819' + randomInt(10000000, 99999999),
+              ...data, cpf:'12345678909', email: otherEmail, phone: '+55819' + randomInt(10000000, 99999999),
             }).expect(204)
             const second = (await other.get(api + '/me').expect(200)).body.professional_profiles.id
             await other.patch(areas + '/' + a.id).send({ isActive: false }).expect(404)
@@ -204,6 +211,7 @@ test('Autenticação, permissões e proximidade PostGIS com rollback', async (t)
             await other.post(areas).send({ ...region, latitude: -8.04 }).expect(201)
             await tx.$executeRaw`insert into professional_services(professional_id,category_id,base_price)
               values(${second}::uuid,${categories[0].id}::uuid,40)`
+            await approveFixture(second)
             const page = async (n) => (await agent.get(url)
               .query({ ...point, city: 'Teste', page: n, limit: 1 }).expect(200)).body
             assert.equal((await page(1)).hasNext, false)
@@ -221,7 +229,6 @@ test('Autenticação, permissões e proximidade PostGIS com rollback', async (t)
             await tx.$executeRaw`update professional_services set is_active=true where professional_id=${second}::uuid`
             await tx.$executeRaw`update users set is_active=false where email=${otherEmail}`
             assert.equal((await page(1)).hasNext, false)
-            await agent.delete(areas + '/' + a.id).expect(204)
             const list = (await agent.get(api + '/professionals').expect(200)).body
             assert.ok(
               list.some(
@@ -230,6 +237,8 @@ test('Autenticação, permissões e proximidade PostGIS com rollback', async (t)
                   p.professional_services[0].category_id === categories[0].id,
               ),
             )
+            await agent.delete(areas + '/' + a.id).expect(204)
+            assert.equal((await agent.get(api+'/professionals/'+pid)).status,404)
           }
           await agent.post(api + '/auth/refresh').expect(204)
           await agent.get(api + '/me').expect(200)

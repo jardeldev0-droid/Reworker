@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { registration } from './validation.js'
+import { registrationFields as registration } from './validation.js'
 
 const start = z.union([z.strictObject({}), registration.pick({ phone: true, terms: true })])
 
@@ -73,7 +73,7 @@ export function linkedinRoutes(api, { db, cookie, origin, issue, setSession }) {
         return issue(tx, id)
       })
       setSession(res, session)
-      return res.redirect(origin + '/configuracoes')
+      return res.redirect(origin + '/professional/onboarding')
     } catch (error) {
       return fail(error.code === 'P2002' ? 'duplicate' : 'error')
     }

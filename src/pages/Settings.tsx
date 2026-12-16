@@ -1,7 +1,10 @@
-﻿import { usePreferences } from "../hooks/usePreferences";
+import { Link } from "react-router-dom";
+import { useAccount } from "../layouts/MainLayout";
+import { usePreferences } from "../hooks/usePreferences";
 import { ProfileForm } from "./ProfileForm";
 import { Card } from "../components/ui";
 export function Settings() {
+  const { user } = useAccount();
   const { value, set } = usePreferences();
   return (
     <>
@@ -23,32 +26,38 @@ export function Settings() {
               ))}
             </div>
           </Card>
-          <Card>
-            <h3>Preferências de notificações</h3>
-            {[
-              "Profissional a caminho",
-              "Serviços disponíveis",
-              "Mensagens",
-              "Solicitações aceitas",
-              "Solicitações canceladas",
-            ].map((n, i) => (
-              <label className="checkrow" key={n}>
-                {n}
-                <input
-                  type="checkbox"
-                  checked={value.notifications[i]}
-                  onChange={(e) =>
-                    set({
-                      ...value,
-                      notifications: value.notifications.map((v, j) =>
-                        i === j ? e.target.checked : v,
-                      ),
-                    })
-                  }
-                />
-              </label>
-            ))}
-          </Card>
+          {user.role === "PROFESSIONAL" ? (
+            <Card>
+              <Link to="/notificacoes">Preferências de notificações</Link>
+            </Card>
+          ) : (
+            <Card>
+              <h3>Preferências de notificações</h3>
+              {[
+                "Profissional a caminho",
+                "Serviços disponíveis",
+                "Mensagens",
+                "Solicitações aceitas",
+                "Solicitações canceladas",
+              ].map((n, i) => (
+                <label className="checkrow" key={n}>
+                  {n}
+                  <input
+                    type="checkbox"
+                    checked={value.notifications[i]}
+                    onChange={(e) =>
+                      set({
+                        ...value,
+                        notifications: value.notifications.map((v, j) =>
+                          i === j ? e.target.checked : v,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </Card>
+          )}
         </div>
         <ProfileForm />
       </div>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { rateLimit } from 'express-rate-limit'
-import { areas, nearbyQuery, catalog } from './geoRepository.js'
+import { areas, nearbyQuery } from './geoRepository.js'
 import { cached, photon } from './geocoder.js'
 const number = z
   .union([
@@ -83,7 +83,6 @@ export function geoRoutes(api, db, provider = photon) {
       hasNext: rows.length > f.limit && f.page < 1000,
     })
   })
-  api.get('/professionals', async (req, res) => res.json(await catalog(db)))
   api.use(path, async (req, res, next) => {
     const pro = await db.professional_profiles.findFirst({
       where: { user_id: req.userId, users: { role: 'PROFESSIONAL', is_active: true } },

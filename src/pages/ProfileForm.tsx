@@ -4,7 +4,7 @@ import { useAccount } from "../layouts/MainLayout";
 import { authService } from "../services/authService";
 
 export function ProfileForm() {
-  const { user, categories, setUser } = useAccount();
+  const { user, setUser } = useAccount();
   const pro = user.professional_profiles;
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,7 +21,6 @@ export function ProfileForm() {
             setUser(
               await authService.update({
                 ...Object.fromEntries(data),
-                ...(pro && { categories: data.getAll("categories") }),
               }),
             );
             setMessage("Perfil atualizado.");
@@ -47,44 +46,6 @@ export function ProfileForm() {
           defaultValue={user.phone}
           required
         />
-        {pro && (
-          <>
-            <Input
-              label="Apresentação pública"
-              name="bio"
-              defaultValue={pro.bio ?? ""}
-              maxLength={1500}
-            />
-            <label className="field">
-              Disponibilidade
-              <select
-                name="availability"
-                defaultValue={pro.availability_status}
-              >
-                <option value="AVAILABLE">Disponível</option>
-                <option value="BUSY">Ocupado</option>
-                <option value="OFFLINE">Offline</option>
-              </select>
-            </label>
-            <h3>Serviços oferecidos</h3>
-            <small>
-              Marque pelo menos uma categoria para aparecer no catálogo.
-            </small>
-            {categories.map((c) => (
-              <label key={c.id} className="checkrow">
-                {c.name}
-                <input
-                  type="checkbox"
-                  name="categories"
-                  value={c.id}
-                  defaultChecked={pro.professional_services.some(
-                    (s) => s.category_id === c.id,
-                  )}
-                />
-              </label>
-            ))}
-          </>
-        )}
         <p role="status">{message}</p>
         <button disabled={busy}>Salvar perfil</button>
       </form>

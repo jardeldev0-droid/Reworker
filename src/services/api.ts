@@ -1,12 +1,12 @@
 ﻿/// <reference types="vite/client" />
-const base = import.meta.env.VITE_API_URL || 'http://localhost:3333/api/v1'
+export const base = import.meta.env.VITE_API_URL || 'http://localhost:3333/api/v1'
 let renewing: Promise<Response> | undefined
 
 export async function api<T>(path: string, method = 'GET', data?: unknown, retry = true, signal?: AbortSignal): Promise<T> {
   const response = await fetch(base + path, {
     signal, method, credentials: 'include',
-    headers: data ? { 'Content-Type': 'application/json' } : {},
-    body: JSON.stringify(data),
+    headers: data && !(data instanceof FormData) ? { 'Content-Type': 'application/json' } : {},
+    body: data instanceof FormData ? data : JSON.stringify(data),
   }).catch(() => { throw new Error('Não foi possível acessar a API. Confira a conexão.') })
   if (response.status === 401 && !path.startsWith('/auth/')) {
     if (retry) {

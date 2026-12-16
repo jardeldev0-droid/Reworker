@@ -34,7 +34,7 @@ test('LinkedIn validates state, creates a professional and reuses the same ident
   assert.match((await flow(data,true)).headers.location,/linkedin=error/)
   assert.equal(fetch.mock.callCount(),0)
   assert.match((await flow({})).headers.location,/linkedin=register/)
-  assert.equal((await flow(data)).headers.location,origin+'/configuracoes')
+  assert.equal((await flow(data)).headers.location,origin+'/professional/onboarding')
   assert.equal(user.role,'PROFESSIONAL')
   assert.equal((await flow({})).headers.location,origin+'/dashboard')
 })

@@ -344,3 +344,64 @@
     padding-inline: 8px;
   }
 }
+
+/* A arte clara já contém o logo e o título. Limite a largura pelo
+   tamanho da arte para que o recorte preserve os dois. */
+@media (min-width: 761px) and (min-height: 360px) and (aspect-ratio > 11/10) {
+  .auth.auth-login {
+    grid-template-columns: min(50%, 100dvh) minmax(0, 1fr);
+  }
+
+  .auth-login .hero.login-hero {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+    min-width: 0;
+    padding: 8dvh 11%;
+    container-type: inline-size;
+  }
+
+  .auth-login .login-hero::before {
+    background-size: cover;
+    background-position: 18% 36%;
+  }
+
+  .auth-login .login-hero img {
+    width: min(60cqw, 36dvh, 336px);
+    margin: 0 0 9dvh -2cqw;
+  }
+
+  .auth-login .login-hero h1 {
+    font-size: min(9.4cqw, 6dvh, 68px);
+  }
+
+  .auth-login .login-hero::after {
+    left: 11%;
+    width: 11cqw;
+    height: 2cqw;
+    box-shadow:
+      12cqw 0 0 -0.4cqw #ffffff50,
+      24cqw 0 0 -0.4cqw #ffffff50;
+  }
+
+  .auth-login .authform {
+    min-width: 0;
+    padding-inline: clamp(20px, 4vw, 40px);
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 11/10), (height < 360px) {
+  .auth.auth-login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-login .hero.login-hero {
+    display: none;
+  }
+
+  .auth-login .authform > img {
+    display: block;
+    width: min(210px, 65%);
+  }
+}

@@ -28,25 +28,24 @@ async function exercise() {
     fields.email.value = email
     fields.phone.value = '819' + Math.floor(Math.random()*90000000+10000000)
     document.querySelector('[name=role][value=PROFESSIONAL]').click()
+    fields.cpf.value='11144477735'
     fields.password.value = password
+    fields.confirmPassword.value=password
     fields.terms.checked = true
     form.requestSubmit()
-    const category = await wait('[name=categories]')
-    category.checked = true
-    category.form.requestSubmit()
-    await wait('.settingsgrid form [role=status]:not(:empty)')
-    document.querySelector('nav a[href="/profissionais"]').click()
-    await wait('.empty, .professional a')
-    if (document.body.innerText.includes('Teste Navegador')) throw Error('catalog')
+    const display=await wait('[name=display_name]')
+    display.form.requestSubmit()
+    await wait('.prFeedback[role=status]')
+    await wait('.proPanel fieldset:not(:disabled)')
     document.querySelector('.sidebottom button[aria-label="Sair"]').click()
     const login = (await wait('[name=identifier]')).form
     login.elements.identifier.value = email
     login.elements.password.value = password
     login.requestSubmit()
-    await wait('.topgrid')
-    document.querySelector('nav a[href="/servicos"]').click()
-    await wait('.catalog .card')
-    document.title = 'PASS-' + document.querySelectorAll('.catalog .card').length
+    await wait('.prHero')
+    document.querySelector('nav a[href="/professional/services"]').click()
+    const select=await wait('[name=category_id]')
+    document.title = 'PASS-' + (select.options.length-1)
   } catch (error) {
     document.title = 'FAIL-' + error.message
   }
