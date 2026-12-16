@@ -1,7 +1,10 @@
-﻿import { useState } from "react";
+import { Terms } from "./Privacy";
+import { demo, enterDemo, exitDemo } from "../services/demo";
+import { Recovery } from "./Recovery";
+import { useState } from "react";
 import { authService } from "../services/authService";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Facebook, Linkedin } from "lucide-react";
+import { Eye, EyeOff, Linkedin } from "lucide-react";
 import { Input, Button, Toast } from "../components/ui";
 
 export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
@@ -19,7 +22,12 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
     ],
     ["error", "Não foi possível continuar com o LinkedIn. Tente novamente."],
   ]);
-  const [notice, setNotice] = useState(messages.get(result ?? "") ?? "");
+  const [notice, setNotice] = useState(
+    messages.get(result ?? "") ??
+      (location.search.includes("session=expired")
+        ? "Sua sessão expirou. Entre novamente."
+        : ""),
+  );
   const [professional, setProfessional] = useState(Boolean(result));
   const [linkedin, setLinkedin] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -27,6 +35,13 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
   const register = mode === "register";
   const feedback = notice && <Toast>{notice}</Toast>;
 
+  if (demo)
+    return (
+      <>
+        <Link to="/dashboard">Continuar demonstração</Link>
+        <Button onClick={exitDemo}>Sair da demonstração</Button>
+      </>
+    );
   if (mode !== "recover") {
     return (
       <div className="login-content">
@@ -62,6 +77,7 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
             </div>
           </fieldset>
         )}
+        {register && <Terms />}
         {feedback}
         {linkedin ? (
           <p>
@@ -70,26 +86,11 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
           </p>
         ) : (
           <>
-            <Button
-              className="social-login"
-              type="button"
-              onClick={() => setNotice("Esta opção ainda não está disponível.")}
-            >
-              <strong aria-hidden="true">G</strong> Continuar com Google
-            </Button>
-            <Button
-              className="social-login"
-              type="button"
-              onClick={() => setNotice("Esta opção ainda não está disponível.")}
-            >
-              <Facebook
-                aria-hidden="true"
-                size={20}
-                fill="currentColor"
-                strokeWidth={0}
-              />
-              Continuar com Facebook
-            </Button>
+            {!register && (
+              <Button type="button" disabled={busy} onClick={enterDemo}>
+                Acessar demonstração
+              </Button>
+            )}
             {(!register || professional) && (
               <Button
                 type="button"
@@ -131,6 +132,15 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
                   data.has("terms"),
                 );
                 return;
+              }
+              if (
+                !register &&
+                String(data.get("identifier")).trim().toLowerCase() ===
+                  "professor@reworker.demo"
+              ) {
+                if (data.get("password") !== "ReworkerDemo2026")
+                  throw Error("Senha demonstrativa incorreta.");
+                return enterDemo();
               }
               await authService.submit(register, data);
               navigate(
@@ -230,8 +240,9 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
           {register && (
             <label className="terms-check">
               <input type="checkbox" name="terms" required />
-              Aceito os termos de teste (v1). Os dados ficam salvos no ambiente
-              de testes. A publicação do perfil profissional depende de revisão.
+              Aceito os termos escolares (school-v2). Os dados ficam salvos no
+              ambiente de testes. A publicação do perfil profissional depende de
+              revisão.
             </label>
           )}
           <Button disabled={busy} type="submit">
@@ -269,23 +280,5 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
     );
   }
 
-  return (
-    <>
-      <h2>Recuperar senha</h2>
-      <p className="muted">Interface demonstrativa. Não informe dados reais.</p>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          setNotice("Esta opção ainda não está disponível.");
-        }}
-      >
-        <Input label="E-mail" placeholder="exemplo@teste.invalid" />
-        <Button>Recuperar</Button>
-      </form>
-      {feedback}
-      <Link to="/login">Voltar ao login</Link>
-
-      <small>Termos de uso — em desenvolvimento</small>
-    </>
-  );
+  return <Recovery />;
 }

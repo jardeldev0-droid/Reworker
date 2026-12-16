@@ -9,7 +9,7 @@ function validCpf(value) {
 }
 
 export const cpf = z.string().trim().transform(v => v.replace(/[.\- ]/g, '')).refine(validCpf)
-export const email = z.string().trim().toLowerCase().pipe(z.email().max(254))
+export const email = z.string().trim().toLowerCase().pipe(z.email().max(254)).refine(value=>value!=='professor@reworker.demo')
 const phone = z.string().trim().transform(v => v.replace(/[() -]/g, ''))
   .transform(v => /^\d{10,11}$/.test(v) ? '+55' + v : v)
   .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/))

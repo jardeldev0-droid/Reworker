@@ -1,3 +1,4 @@
+import {demo} from "../services/demo";
 import {
   localId,
   localProfessional,
@@ -265,7 +266,7 @@ export function Catalog({ services = false }: { services?: boolean }) {
                 )}
                 {p.id !== localId &&
                   user.role === "CLIENT" &&
-                  bookingsEnabled && (
+                  (demo || bookingsEnabled) && (
                     <Link className="button" to={"/solicitar-servico/" + p.id}>
                       Solicitar serviço
                     </Link>

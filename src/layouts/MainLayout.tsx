@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+import { demo, exitDemo } from "../services/demo";
+import { useState, useEffect } from "react";
 import {
   Navigate,
   useLocation,
@@ -34,6 +35,7 @@ export function MainLayout() {
       const account = await authService.me();
       const list = await categoryService.list();
       if (active) {
+        if (!demo) sessionStorage.setItem("rw.connected", "1");
         setUser(account);
         setCategories(list);
       }
@@ -47,7 +49,9 @@ export function MainLayout() {
   }, []);
   async function logout() {
     try {
+      if (demo) return exitDemo();
       await authService.logout();
+      sessionStorage.removeItem("rw.connected");
       navigate("/login", { replace: true });
     } catch {
       setError("Não foi possível sair. Tente novamente.");
@@ -57,11 +61,16 @@ export function MainLayout() {
     return (
       <main>
         <p role="alert">{error}</p>
-        <button onClick={() => window.location.reload()}>Tentar novamente</button>
+        <a href="/login">Voltar ao login</a>{" "}
+        <button onClick={() => window.location.reload()}>
+          Tentar novamente
+        </button>
       </main>
     );
   if (!user) return <main role="status">Carregando sua conta…</main>;
   const professional = user.role === "PROFESSIONAL";
+  if (!professional && location.pathname.startsWith("/professional/"))
+    return <Navigate replace to="/dashboard" />;
   if (professional && ["/dashboard", "/agenda"].includes(location.pathname))
     return (
       <Navigate
@@ -89,7 +98,21 @@ export function MainLayout() {
       <main>
         <Communication key={user.id}>
           <Header professional={professional} onMenu={() => setOpen(!open)} />
-          <Outlet context={{ user, setUser, categories }} />
+          {demo && (
+            <aside className="school">
+              <strong>Modo demonstração — dados fictícios</strong>
+              <button className="secondary" onClick={exitDemo}>
+                Sair da demonstração
+              </button>
+            </aside>
+          )}
+          {demo ? (
+            <div className="rw-school">
+              <Outlet context={{ user, setUser, categories }} />
+            </div>
+          ) : (
+            <Outlet context={{ user, setUser, categories }} />
+          )}
         </Communication>
       </main>
     </div>

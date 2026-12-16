@@ -130,9 +130,9 @@ test("Área profissional no navegador e acesso por perfil", async (t) => {
       await page.getByText("Nenhum trabalho no portfólio.").waitFor();
       await button("Próximo passo").click();
       await button("Solicitar publicação").click();
-      await page.getByText("Publicação pendente", { exact: true }).waitFor();
+      await page.getByText("Aguardando análise", { exact: true }).waitFor();
       await page.reload();
-      await page.getByText("Publicação pendente", { exact: true }).waitFor();
+      await page.getByText("Aguardando análise", { exact: true }).waitFor();
     }
     for (const path of [
       "profile",

@@ -16,6 +16,7 @@ export async function database() {
       ) +
       "commit;",
   );
+  await pg.exec(readFileSync(new URL("../../supabase/migrations/20261216180000_review_privacy.sql",import.meta.url),"utf8"))
   function adapt(conn) {
     const query = (s, ...args) => {
       const stmt = Array.isArray(s) ? Prisma.sql(s, ...args) : s;

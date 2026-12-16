@@ -29,7 +29,7 @@ export function Requests() {
   const { bookingsEnabled, accessError, loading } = useRealtime();
   if (pro !== pathname.startsWith("/professional/"))
     return <Navigate replace to="/dashboard" />;
-  if (pathname === "/agenda") return <ClientAgenda />;
+  if (pathname === "/agenda" && bookingsEnabled) return <ClientAgenda />;
   if (!bookingsEnabled)
     return (
       <p role="status">

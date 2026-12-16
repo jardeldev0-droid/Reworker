@@ -6,7 +6,7 @@ export const localId = "rafael-lima-local";
 const point = { latitude: -8.28, longitude: -35.96 };
 const region = { city: "Caruaru", state: "PE" };
 export const localPreview =
-  import.meta.env.DEV &&
+  !sessionStorage.getItem("rw.school") && import.meta.env.DEV &&
   ["localhost", "127.0.0.1"].includes(location.hostname) &&
   import.meta.env.VITE_DEMO_CARUARU !== "true";
 

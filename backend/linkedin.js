@@ -68,7 +68,7 @@ export function linkedinRoutes(api, { db, cookie, origin, issue, setSession }) {
       const session = await db.$transaction(async tx => {
         await tx.users.create({ data: { id, ...contact, phone: flow.phone, password_hash,
           role: 'PROFESSIONAL', email_verified_at: new Date(), terms_accepted_at: new Date(),
-          terms_version: 'demo-v1', user_preferences: { create: {} }, professional_profiles: { create: {} },
+          terms_version: 'school-v2', user_preferences: { create: {} }, professional_profiles: { create: {} },
         }, select: { id: true } })
         return issue(tx, id)
       })

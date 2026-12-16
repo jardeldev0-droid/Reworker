@@ -123,7 +123,7 @@ export function professionalRoutes(db, files = media(db)) {
     me + "/publish",
     write(async (tx, id) => {
       const p = await repo.dashboard(tx, id);
-      if (!p.progress.ready || p.verification_status === "REJECTED")
+      if (p.suspended_at || !p.progress.ready || p.verification_status === "REJECTED")
         v.fail(409, "Complete o perfil e confira a verificação.");
       if (p.is_published && p.eligible) return;
       await tx.$executeRaw`update professional_profiles set review_requested_at=coalesce(review_requested_at,now()),disabled_at=null,is_published=false where id=${id}::uuid`;

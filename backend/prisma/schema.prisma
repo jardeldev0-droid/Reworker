@@ -69,6 +69,7 @@ model professional_profiles {
   is_published          Boolean @default(false)
   disabled_at           DateTime? @db.Timestamptz(6)
   review_requested_at   DateTime? @db.Timestamptz(6)
+  suspended_at          DateTime? @db.Timestamptz(6)
   safety_approved_at    DateTime? @db.Timestamptz(6)
   availability_status   String                  @default("OFFLINE")
   verification_status   String                  @default("PENDING")

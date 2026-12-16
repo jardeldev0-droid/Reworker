@@ -120,15 +120,6 @@ export function progress(p) {
     percent: 100 - pending.reduce((n, x) => n + x.weight, 0),
     pending,
     ready,
-    state:
-      ready && p.is_published && p.eligible
-        ? "Publicado"
-        : p.disabled_at
-          ? "Desativado"
-          : !ready
-            ? "Incompleto"
-            : p.review_requested_at
-              ? "Publicação pendente"
-              : "Pronto para revisão",
+    state: p.suspended_at ? "Suspenso" : p.verification_status==="REJECTED"?"Rejeitado":ready && p.is_published && p.eligible?"Aprovado":p.review_requested_at?"Aguardando análise":"Rascunho",
   };
 }

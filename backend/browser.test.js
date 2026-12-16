@@ -68,7 +68,7 @@ test('Fluxo local pelo Edge com rollback', async t => {
     }}))
     const server = api.listen(0,'localhost')
     await once(server,'listening')
-    const bridge = '<script>const originalFetch=window.fetch;window.fetch=(url,options)=>originalFetch(String(url).replace(' + JSON.stringify('http://localhost:3333/api/v1') + ', ' + JSON.stringify('http://localhost:' + server.address().port + '/api/v1') + '),options)</script>'
+    const bridge = '<script>const originalFetch=window.fetch;window.fetch=(url,options)=>originalFetch(String(url).replace(' + JSON.stringify('/api/v1') + ', ' + JSON.stringify('http://localhost:' + server.address().port + '/api/v1') + '),options)</script>'
     front.get('/cadastro', (req, res) => res.send(html.replace('<head>', '<head>'+bridge)))
     front.use(express.static('../dist'))
     const servers = [web,server]

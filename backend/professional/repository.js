@@ -26,7 +26,7 @@ export async function gallery(db, id, files) {
 }
 export async function dashboard(db, id, files) {
   const [p] =
-    await db.$queryRaw`select p.id,p.display_name,p.bio,p.experience_years,p.hourly_rate::text,p.primary_category_id,p.availability_status,p.verification_status,p.is_published,p.onboarding_step,p.review_requested_at,p.disabled_at,p.safety_approved_at is not null and p.verification_status='VERIFIED' as eligible,u.avatar_url is not null as photo from professional_profiles p join users u on u.id=p.user_id where p.id=${id}::uuid`;
+    await db.$queryRaw`select p.id,p.display_name,p.bio,p.experience_years,p.hourly_rate::text,p.primary_category_id,p.availability_status,p.verification_status,p.is_published,p.onboarding_step,to_jsonb(p)->>'suspended_at' as suspended_at,p.review_requested_at,p.disabled_at,p.safety_approved_at is not null and p.verification_status='VERIFIED' as eligible,u.avatar_url is not null as photo from professional_profiles p join users u on u.id=p.user_id where p.id=${id}::uuid`;
   if (!p) fail();
   const [s, w, e, a, g] = await Promise.all([
     services(db, id),

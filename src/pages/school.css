@@ -1,0 +1,295 @@
+.rw-school {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+  padding-bottom: 32px;
+}
+.rw-school :is(h1, h2, h3, p) {
+  margin: 0;
+  line-height: 1.45;
+}
+.rw-school h2 {
+  font-size: 1.18rem;
+}
+.rw-school h3 {
+  font-size: 1rem;
+}
+.rw-school p,
+.rw-school small {
+  color: var(--muted);
+}
+.rw-school small {
+  display: block;
+  line-height: 1.6;
+}
+.rw-school .card,
+.rw-school .rw-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+}
+.rw-school .card {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: var(--radius);
+}
+.rw-grid,
+.rw-split,
+.rw-chat,
+.rw-filters {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+}
+.rw-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(172px, 100%), 1fr));
+  gap: 9px;
+}
+.rw-school .rw-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.rw-school .rw-row > div {
+  flex: 1;
+  min-width: 130px;
+}
+.rw-school nav.rw-row {
+  gap: 18px;
+}
+.rw-school .rw-row input,
+.rw-school .rw-row select {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 155px;
+}
+.rw-school :is(input, select, textarea) {
+  padding: 11px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  border-radius: 8px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+}
+.rw-school :is(button, .button) {
+  padding: 10px 12px;
+  font-size: 13px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+}
+.rw-school label {
+  display: grid;
+  gap: 7px;
+}
+.rw-school [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--highlight);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.rw-school .portrait {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.rw-school .rw-line {
+  display: block;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rw-line button {
+  margin-top: 6px;
+}
+.rw-split {
+  grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
+}
+.rw-school .geo {
+  display: block;
+  min-width: 0;
+}
+.rw-school .geo small {
+  margin-bottom: 10px;
+}
+.rw-school .professional-map {
+  height: 400px;
+}
+.rw-school .rw-local {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.rw-school .professional-marker.rw-AVAILABLE {
+  background: #087656;
+}
+.rw-school .professional-marker.rw-BUSY {
+  background: #aa5405;
+}
+.rw-school .professional-marker.rw-OFFLINE {
+  background: #53627a;
+}
+.rw-results {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  max-height: 565px;
+  overflow: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+.rw-school .rw-picked {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.rw-chat {
+  grid-template-columns: minmax(275px, 1fr) minmax(0, 2fr);
+}
+.rw-chat > .card:first-child {
+  max-height: 620px;
+  overflow: auto;
+}
+.rw-school .rw-contact {
+  display: flex;
+  justify-content: start;
+  gap: 12px;
+  min-height: 74px;
+  text-align: left;
+}
+.rw-messages {
+  max-height: 420px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rw-messages > div {
+  padding: 12px;
+  align-self: start;
+  max-width: 86%;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.rw-messages > .mine {
+  align-self: end;
+  background: var(--highlight);
+}
+.rw-school .scene {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+@media (max-width: 1050px) {
+  .rw-split,
+  .rw-chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rw-chat > .card:first-child {
+    max-height: 255px;
+  }
+  .rw-school .professional-map {
+    height: 310px;
+  }
+}
+@media (max-width: 540px) {
+  .rw-school .card,
+  .rw-school .rw-form {
+    padding: 12px;
+  }
+  .rw-school .rw-row {
+    gap: 8px;
+  }
+  .rw-school h1 {
+    font-size: 1.45rem;
+  }
+  .rw-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rw-school .rw-row > div {
+    min-width: 110px;
+  }
+  .rw-school :is(input, select) {
+    font-size: 13px;
+  }
+  .school {
+    font-size: 12px;
+  }
+}
+
+.school {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.school .secondary {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+.rw-bell {
+  margin-left: 12px;
+}
+.rw-categories {
+  display: flex;
+  overflow: auto;
+  gap: 8px;
+  scrollbar-width: thin;
+  padding-bottom: 6px;
+}
+.rw-school .rw-categories button {
+  flex: none;
+}
+.rw-school .professional-map.rw-local {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border: 1px solid var(--border);
+}
+.rw-school .geo > .card {
+  margin-top: 10px;
+}
+.rw-school .geo .leaflet-control a {
+  color: #172942;
+}
+.rw-school .settingsgrid label.checkrow {
+  display: flex;
+  align-items: center;
+}
+.rw-school .settingsgrid input[type="checkbox"] {
+  width: 18px;
+}
+.rw-school .rw-row > h2 {
+  margin-right: auto;
+}
+@media (max-width: 540px) {
+  .school {
+    font-size: 12px;
+  }
+  .rw-bell {
+    margin-left: 0;
+  }
+  .rw-school .rw-row > h2 {
+    font-size: 16px;
+  }
+}

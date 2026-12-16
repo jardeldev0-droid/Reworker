@@ -4,9 +4,10 @@
     "type": "module",
     "scripts": {
         "dev": "node --watch --env-file=.env server.js",
-        "start": "node --env-file=.env server.js",
+        "start": "node server.js",
         "test:bookings": "node --test bookings/*.test.js",
-        "build": "node --check bookings/routes.js && node --check bookings/service.js && node --check bookings/repository.js && node --check bookings/stateMachine.js && node --check bookings/availability.js && node --check server.js && node --check app.js && node --check geo.js && node --check geocoder.js && node --check geoRepository.js && prisma validate && node --check chat/routes.js && node --check chat/realtime.js && node --check chat/events.js && node --check chat/storage.js && node --check professional/routes.js && node --check professional/repository.js && node --check professional/media.js && node --check professional/validation.js",
+        "build": "node --check bookings/routes.js && node --check bookings/service.js && node --check bookings/repository.js && node --check bookings/stateMachine.js && node --check bookings/availability.js && node --check server.js && node --check app.js && node --check recovery.js && node --check geo.js && node --check geocoder.js && node --check geoRepository.js && prisma validate && node --check chat/routes.js && node --check chat/realtime.js && node --check chat/events.js && node --check chat/storage.js && node --check professional/routes.js && node --check professional/repository.js && node --check professional/media.js && node --check professional/validation.js",
+        "test:session": "node --test session.test.js",
         "test:map": "node --test map.test.js",
         "test:geo": "node --env-file=.env geoCheck.js",
         "lint": "eslint .",

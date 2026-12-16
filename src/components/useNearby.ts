@@ -1,3 +1,4 @@
+import {demo} from '../services/demo'
 import { useState, useEffect, useRef } from 'react'
 import { api } from '../services/api'
 export type Point = { latitude: number; longitude: number }
@@ -14,7 +15,7 @@ export type Person = Point & {
 }
 export const radii = [1, 3, 5, 10, 20, 50]
 export function formatDistance(meters: number) {
-  return meters < 100 ? 'menos de 100 m' : (meters / 1000).toLocaleString('pt-BR') + ' km'
+  return meters < 100 ? 'menos de 100 m' : (meters / 1000).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' km'
 }
 const preset = Number(import.meta.env.VITE_DEFAULT_SEARCH_RADIUS_KM)
 export const initial = {
@@ -55,7 +56,7 @@ export function useLookup<T>(path: string, delay = 400) {
   }, [path, delay, retry])
   return { ...(result.path === path ? result : {}), again: () => refresh((v) => v + 1) }
 }
-const demoOrigin: Place | undefined = import.meta.env.VITE_DEMO_CARUARU === 'true'
+const demoOrigin: Place | undefined = demo || import.meta.env.VITE_DEMO_CARUARU === 'true'
   ? { latitude: -8.285, longitude: -35.96, label: 'Caruaru, PE · localização de teste' }
   : undefined
 export function useNearby(user: string, category: string) {

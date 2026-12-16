@@ -1,3 +1,4 @@
+import { recovery } from "./recovery.js";
 import { enabled as bookingsEnabled } from "./bookings/stateMachine.js";
 import { bookingRoutes } from "./bookings/routes.js";
 import { professionalRoutes } from "./professional/routes.js";
@@ -31,7 +32,7 @@ if (
 const cookie = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  sameSite: "lax",
   path: "/api/v1",
 };
 const digest = (token) => createHash("sha256").update(token).digest("hex");
@@ -99,6 +100,14 @@ function send(res, session) {
 export function createApp(db) {
   const app = express();
   const api = express.Router();
+  if (process.env.TRUSTED_PROXY_CIDRS)
+    app.set(
+      "trust proxy",
+      process.env.TRUSTED_PROXY_CIDRS.split(",").map((v) => v.trim()),
+    );
+  app.get("/api/v1/health", (_req, res) =>
+    res.set("Cache-Control", "no-store").json({ ok: true }),
+  );
   app.disable("x-powered-by");
   app.use(cors({ origin, credentials: true }));
   app.use("/api/v1", api);
@@ -122,6 +131,7 @@ export function createApp(db) {
       message: { message: "Muitas tentativas. Aguarde alguns minutos." },
     }),
   );
+  recovery(api, db, origin);
   linkedinRoutes(api, { db, cookie, origin, issue, setSession });
   api.post("/auth/register", async (req, res) => {
     const { password, terms, ...data } = registration.parse(req.body);
@@ -132,7 +142,7 @@ export function createApp(db) {
           ...data,
           password_hash,
           terms_accepted_at: terms ? new Date() : undefined,
-          terms_version: "demo-v1",
+          terms_version: "school-v2",
           user_preferences: { create: {} },
           ...(data.role === "CLIENT"
             ? { client_profiles: { create: {} } }
@@ -155,6 +165,7 @@ export function createApp(db) {
     });
     if (
       !user?.is_active ||
+      !user.password_hash ||
       !(await bcrypt.compare(password, user.password_hash))
     )
       return res
@@ -216,7 +227,14 @@ export function createApp(db) {
     next();
   });
 
-  api.get("/me", async (req, res) => {
+  api.post("/me/privacy", async (req, res) => {
+    if (process.env.PRIVACY_REQUESTS !== "enabled")
+      return res.status(503).json({ message: "Canal indisponível." });
+    const kind = z.enum(["deletion", "correction"]).parse(req.body?.kind);
+    await db.$executeRaw`insert into rw_pro.privacy_requests(user_id,kind) values(${req.userId}::uuid,${kind}) on conflict do nothing`;
+    res.status(202).json({ message: "Solicitação registrada para análise." });
+  });
+  api.get(["/me", "/auth/me"], async (req, res) => {
     res.json(
       await media(db).photo(
         await db.users.findUniqueOrThrow({
@@ -305,12 +323,10 @@ export function createApp(db) {
       err.status === 400 ||
       err.message === "CATEGORY"
     )
-      return res
-        .status(400)
-        .json({
-          message:
-            "Confira os dados informados, incluindo telefone, CPF e senha.",
-        });
+      return res.status(400).json({
+        message:
+          "Confira os dados informados, incluindo telefone, CPF e senha.",
+      });
     if (err.code === "P2002")
       return res
         .status(409)

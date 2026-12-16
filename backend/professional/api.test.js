@@ -289,7 +289,7 @@ test("Profissionais, agenda, mídia e catálogo isolados", async (t) => {
     .expect(204);
   assert.equal((await call(a, "/completeness")).body.percent, 100);
   await call(a, "/publish", "post").expect(204);
-  assert.equal((await call(a)).body.progress.state, "Publicação pendente");
+  assert.equal((await call(a)).body.progress.state, "Aguardando análise");
   const list = () =>
     request(app).get("/professionals?q=Ana&city=Recife&minPrice=20&sort=price");
   assert.equal((await list()).body.length, 0);
@@ -297,7 +297,16 @@ test("Profissionais, agenda, mídia e catálogo isolados", async (t) => {
     db.$executeRaw`update professional_profiles set verification_status='VERIFIED' where id=${id}`,
   );
   await pg.exec("reset role");
-  await db.$executeRaw`update professional_profiles set is_published=true,verification_status='VERIFIED',safety_approved_at=now() where id=${id}`;
+  await pg.exec("set role reworker_reviewer")
+  await assert.rejects(db.$queryRaw`select rw_pro.review(${id}::uuid,'approve','Sem verificação')`)
+  await pg.exec("set role reworker_backend")
+  await assert.rejects(db.$queryRaw`select rw_pro.review(${id}::uuid,'approve','Acesso sem permissão')`)
+  await pg.exec("reset role")
+  await db.$executeRaw`update professional_profiles set verification_status='VERIFIED',safety_approved_at=now() where id=${id}`
+  await pg.exec("set role reworker_reviewer")
+  await db.$queryRaw`select rw_pro.review(${id}::uuid,'approve','Perfil conferido')`
+  await pg.exec("reset role")
+  assert.equal((await db.$queryRaw`select * from rw_pro.review_events`).length,1)
   await pg.exec("set role reworker_backend");
   const result = (await list().expect(200)).body;
   assert.equal(result[0].professional_services[0].base_price, "20.15");
@@ -312,6 +321,11 @@ test("Profissionais, agenda, mídia e catálogo isolados", async (t) => {
     /Interno|latitude|longitude|object_path|password|phone|cpf|email/,
   );
   await call(a, "/unpublish", "post").expect(204);
+  await pg.exec("reset role; set role reworker_reviewer")
+  await db.$queryRaw`select rw_pro.review(${id}::uuid,'suspend','Revisão necessária')`
+  await pg.exec("reset role; set role reworker_backend")
+  assert.equal((await call(a)).body.progress.state,"Suspenso")
+  await call(a,"/publish","post").expect(409)
   await request(app)
     .get("/professionals/" + id)
     .expect(404);

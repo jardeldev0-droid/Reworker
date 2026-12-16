@@ -1,3 +1,4 @@
+import {demo} from "../../services/demo";
 ﻿import { NavLink } from "react-router-dom";
 import {
   Bell,
@@ -191,9 +192,9 @@ export function Sidebar({
                 </span>
                 <div><strong title={name}>{name}</strong><small>Cliente</small></div>
               </div>
-              <button onClick={() => picker.current?.click()}>
+              {!demo && <button onClick={() => picker.current?.click()}>
                 <Camera size={18} /> {photo ? "Alterar foto" : "Adicionar foto"}
-              </button>
+              </button>}
               {photo && (
                 <button onClick={removePhoto}>
                   <Trash2 size={18} /> Remover foto

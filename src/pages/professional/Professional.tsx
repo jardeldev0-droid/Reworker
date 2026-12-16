@@ -77,7 +77,7 @@ function Review({ p, save }: Props) {
           <Link to={home + "onboarding?step=" + item.step}>{item.label}</Link>
         </p>
       ))}
-      {p.is_published || p.progress.state === "Publicação pendente" ? (
+      {p.is_published || p.progress.state === "Aguardando análise" ? (
         <button
           className="secondary"
           onClick={() => save("/unpublish", {}, "POST")}

@@ -19,6 +19,8 @@ import {
   type Person,
 } from "./useNearby";
 type Props = {
+  school?: boolean;
+  localOnly?: boolean;
   coverage?: boolean;
   place?: Place;
   radius: number;
@@ -52,7 +54,7 @@ function focus(map: L.Map, p: Place | undefined, r: number) {
       { animate: false },
     );
 }
-function Pins({ place, radius, items, selected, select }: Props) {
+function Pins({ place, radius, items, selected, select, school }: Props) {
   const map = useMap();
   const layer = useRef<L.MarkerClusterGroup | null>(null);
   const pins = useRef(new Map<string, L.Marker>());
@@ -71,7 +73,8 @@ function Pins({ place, radius, items, selected, select }: Props) {
     const markers = pins.current;
     items.forEach((p, i) => {
       const icon = L.divIcon({
-        className: "professional-marker",
+        className:
+          "professional-marker" + (school ? " rw-" + p.availability : ""),
         html: String(i + 1),
         iconSize: [34, 34],
       });
@@ -85,6 +88,16 @@ function Pins({ place, radius, items, selected, select }: Props) {
         p.categories.join(", ") +
         " · " +
         formatDistance(p.distanceMeters) +
+        (school
+          ? " · R$ " +
+            p.startingPrice +
+            " · " +
+            {
+              AVAILABLE: "Disponível",
+              BUSY: "Ocupado",
+              OFFLINE: "Indisponível",
+            }[p.availability]
+          : "") +
         " ";
       const link = document.createElement("a");
       link.href = "/profissionais/" + p.id;
@@ -98,7 +111,7 @@ function Pins({ place, radius, items, selected, select }: Props) {
       markers.clear();
       map.removeLayer(group);
     };
-  }, [map, items, select]);
+  }, [map, items, select, school]);
   useEffect(() => {
     const group = layer.current;
     const pin = pins.current.get(selected);
@@ -133,6 +146,15 @@ function Pins({ place, radius, items, selected, select }: Props) {
 export default function ProfessionalMap(props: Props) {
   const [map, setMap] = useState<L.Map | null>(null);
   const [error, fail] = useState(false);
+  useEffect(() => {
+    if (map)
+      map
+        .getContainer()
+        .classList.toggle(
+          "rw-local",
+          !!props.school && !!(props.localOnly || error),
+        );
+  }, [map, error, props.localOnly, props.school]);
   return (
     <>
       <MapContainer
@@ -143,10 +165,18 @@ export default function ProfessionalMap(props: Props) {
         maxZoom={19}
         scrollWheelZoom={false}
       >
-        <TileLayer {...tiles} eventHandlers={{ tileerror: () => fail(true) }} />
+        {!props.localOnly && !(props.school && error) && (
+          <TileLayer
+            {...tiles}
+            eventHandlers={{ tileerror: () => fail(true) }}
+          />
+        )}
         <Pins {...props} />
       </MapContainer>
-      {error && (
+      {props.school && (props.localOnly || error) && (
+        <p role="status">Mapa esquemático local · sem ruas · © OpenStreetMap</p>
+      )}
+      {error && !props.school && (
         <small role="alert">
           Mapa parcialmente indisponível. Use a lista de profissionais.
         </small>
@@ -195,6 +225,8 @@ export default function ProfessionalMap(props: Props) {
         <small>O círculo mostra a cobertura aproximada.</small>
       ) : (
         <small>
+          {props.school &&
+            "Verde indica disponível, laranja indica ocupado e cinza indica indisponível. "}
           O círculo indica o raio de busca. Os números mostram regiões de
           atendimento. As distâncias são em linha reta até o centro da região.
         </small>
