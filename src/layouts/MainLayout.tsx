@@ -106,13 +106,7 @@ export function MainLayout() {
               </button>
             </aside>
           )}
-          {demo ? (
-            <div className="rw-school">
-              <Outlet context={{ user, setUser, categories }} />
-            </div>
-          ) : (
-            <Outlet context={{ user, setUser, categories }} />
-          )}
+          <Outlet context={{ user, setUser, categories }} />
         </Communication>
       </main>
     </div>

@@ -1,6 +1,5 @@
-import { restore } from "../services/schoolStore";
-import { Privacy } from "./Privacy";
-import { demo } from "../services/demo";
+import {Privacy} from "./Privacy";
+import {demo} from "../services/demo";
 import { Link } from "react-router-dom";
 import { useAccount } from "../layouts/MainLayout";
 import { usePreferences } from "../hooks/usePreferences";
@@ -62,22 +61,7 @@ export function Settings() {
             </Card>
           )}
         </div>
-        {demo && (
-          <Card>
-            <h3>Dados da sessão</h3>
-            <p>
-              Apague as alterações e recupere a agenda, as mensagens e as
-              preferências iniciais.
-            </p>
-            <button onClick={restore}>Restaurar demonstração</button>
-          </Card>
-        )}
-        {!demo && (
-          <div>
-            <ProfileForm />
-            <Privacy />
-          </div>
-        )}
+        {!demo && <div><ProfileForm /><Privacy/></div>}
       </div>
     </>
   );

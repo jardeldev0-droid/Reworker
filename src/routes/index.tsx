@@ -1,6 +1,5 @@
-import { SchoolDirectory } from "../pages/SchoolDirectory";
-import { demo } from "../services/demo";
-import { School } from "../pages/School";
+import {demo} from "../services/demo";
+import {School} from "../pages/School";
 import { Requests } from "../pages/Requests";
 import { lazy, Suspense } from "react";
 const Professional = lazy(() => import("../pages/professional/Professional"));
@@ -38,22 +37,10 @@ export function AppRoutes() {
             </Suspense>
           }
         />
-        <Route
-          path="/dashboard"
-          element={demo ? <SchoolDirectory /> : <Dashboard />}
-        />
-        <Route
-          path="/servicos"
-          element={demo ? <SchoolDirectory /> : <Catalog services />}
-        />
-        <Route
-          path="/profissionais"
-          element={demo ? <SchoolDirectory /> : <Catalog />}
-        />
-        <Route
-          path="/profissionais/:id"
-          element={demo ? <SchoolDirectory /> : <Catalog />}
-        />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/servicos" element={<Catalog services />} />
+        <Route path="/profissionais" element={<Catalog />} />
+        <Route path="/profissionais/:id" element={<Catalog />} />
         {[
           "/solicitar-servico",
           "/solicitar-servico/:id",
@@ -65,20 +52,10 @@ export function AppRoutes() {
           "/professional/requests/:id",
           "/professional/history",
         ].map((path) => (
-          <Route
-            key={path}
-            path={path}
-            element={demo ? <School /> : <Requests />}
-          />
+          <Route key={path} path={path} element={demo?<School/>:<Requests/>} />
         ))}
-        <Route
-          path="/notificacoes"
-          element={demo ? <School /> : <Notifications />}
-        />
-        <Route
-          path="/conversas"
-          element={demo ? <School /> : <Conversations />}
-        />
+        <Route path="/notificacoes" element={demo?<School/>:<Notifications/>} />
+        <Route path="/conversas" element={demo?<School/>:<Conversations/>} />
         <Route path="/configuracoes" element={<Settings />} />
         <Route
           path="*"

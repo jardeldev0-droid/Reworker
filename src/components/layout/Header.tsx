@@ -1,5 +1,5 @@
-import { demo } from "../../services/demo";
-import { Link as DemoLink } from "react-router-dom";
+import {demo} from "../../services/demo";
+import {Link as DemoLink} from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Menu } from "lucide-react";
@@ -55,13 +55,7 @@ export function Header({
       ) : (
         <SearchBar />
       )}
-      {demo ? (
-        <DemoLink className="rw-bell" to="/notificacoes">
-          Avisos
-        </DemoLink>
-      ) : (
-        <NotificationBell />
-      )}
+      {demo?<DemoLink to="/notificacoes">Avisos</DemoLink>:<NotificationBell />}
     </header>
   );
 }
