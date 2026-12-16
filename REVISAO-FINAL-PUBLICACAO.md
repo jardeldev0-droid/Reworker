@@ -61,7 +61,7 @@ Para repetir com cada navegador, definir RW_BROWSER como chrome, msedge ou firef
 ## 6. Checklist de apresentação
 
 - [ ] Gerar o build e iniciar a prévia local com `npm run build` e `npm exec -- vite preview`. Abrir /login no endereço informado. Para a escola, reservar esse endereço local como alternativa ao site.
-- [ ] Selecionar **Acessar demonstração** ou informar **professor@reworker.demo** e **ReworkerDemo2026**. São atalhos públicos para Professor — Demonstração, sem conta real. Conferir o aviso de dados fictícios.
+- [ ] Informar **professor@reworker.demo** e **ReworkerDemo2026**. Essas credenciais abrem Professor — Demonstração, sem conta real. Conferir o aviso de dados fictícios.
 - [ ] Mostrar mapa de Caruaru, catálogo, perfil, solicitação, orçamento e agenda. Escolher uma data futura. Simular conclusão, abrir histórico, conversa, avisos e alternar temas. Recarregar e sair.
 - [ ] Em homologação, abrir diretamente /dashboard e /profissionais, atualizar, verificar arquivos estáticos e confirmar /api/v1/health como JSON. Confirmar que erros da API não retornam index.html.
 - [ ] Testar login de homologação, retorno OAuth, recarga, renovação, logout, upload multipart e redirecionamentos com cookies de terceiros bloqueados. Inspecionar Origin e Set-Cookie sem copiar valores. Não apresentar dados reais.

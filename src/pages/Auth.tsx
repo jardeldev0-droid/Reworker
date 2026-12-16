@@ -4,7 +4,7 @@ import { Recovery } from "./Recovery";
 import { useState } from "react";
 import { authService } from "../services/authService";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Linkedin } from "lucide-react";
+import { Eye, EyeOff, Facebook, Linkedin } from "lucide-react";
 import { Input, Button, Toast } from "../components/ui";
 
 export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
@@ -86,11 +86,26 @@ export function Auth({ mode }: { mode: "login" | "register" | "recover" }) {
           </p>
         ) : (
           <>
-            {!register && (
-              <Button type="button" disabled={busy} onClick={enterDemo}>
-                Acessar demonstração
-              </Button>
-            )}
+            <Button
+              className="social-login"
+              type="button"
+              onClick={() => setNotice("Esta opção ainda não está disponível.")}
+            >
+              <strong aria-hidden="true">G</strong> Continuar com Google
+            </Button>
+            <Button
+              className="social-login"
+              type="button"
+              onClick={() => setNotice("Esta opção ainda não está disponível.")}
+            >
+              <Facebook
+                aria-hidden="true"
+                size={20}
+                fill="currentColor"
+                strokeWidth={0}
+              />
+              Continuar com Facebook
+            </Button>
             {(!register || professional) && (
               <Button
                 type="button"

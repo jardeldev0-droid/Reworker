@@ -41,11 +41,12 @@ try {
           );
         };
         await page.goto(home + "/login");
-        if (width === 820) {
-          await page.fill("[name=identifier]", "professor@reworker.demo");
-          await page.fill("[name=password]", "ReworkerDemo2026");
-          await click("Entrar na conta");
-        } else await click("Acessar demonstração");
+        await check("Continuar com Google");
+        await check("Continuar com Facebook");
+        assert.equal(await page.getByText("Acessar demonstração").count(), 0);
+        await page.fill("[name=identifier]", "professor@reworker.demo");
+        await page.fill("[name=password]", "ReworkerDemo2026");
+        await click("Entrar na conta");
         await check("Modo demonstração");
         await page
           .locator(".leaflet-container")
