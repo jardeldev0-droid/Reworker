@@ -55,9 +55,12 @@ export function useLookup<T>(path: string, delay = 400) {
   }, [path, delay, retry])
   return { ...(result.path === path ? result : {}), again: () => refresh((v) => v + 1) }
 }
+const demoOrigin: Place | undefined = import.meta.env.VITE_DEMO_CARUARU === 'true'
+  ? { latitude: -8.285, longitude: -35.96, label: 'Caruaru, PE · localização de teste' }
+  : undefined
 export function useNearby(user: string, category: string) {
   const key = 'rw-place-' + user
-  const [place, locate] = useState<Place>()
+  const [place, locate] = useState<Place | undefined>(demoOrigin)
   const [saved, save] = useState<Place | undefined>(() => {
     try {
       const p = JSON.parse(localStorage.getItem(key) || 'null')
@@ -77,6 +80,7 @@ export function useNearby(user: string, category: string) {
   const [query, type] = useState('')
   const pending = useRef(0)
   useEffect(() => {
+    if (demoOrigin) return
     const token = ++pending.current
     if (window.isSecureContext && navigator.geolocation && navigator.permissions) {
       navigator.permissions.query({ name: 'geolocation' }).then(({ state }) => {
@@ -119,6 +123,7 @@ export function useNearby(user: string, category: string) {
     }
   }
   function gpsOnce() {
+    if (demoOrigin) return choose(demoOrigin)
     if (!window.isSecureContext || !navigator.geolocation)
       return status('Use HTTPS ou localhost, ou informe a localização manualmente.')
     status('Buscando localização…')

@@ -1,3 +1,4 @@
+import {enabled as bookingsEnabled} from './bookings/stateMachine.js'
 import {bookingRoutes} from './bookings/routes.js'
 import {professionalRoutes} from './professional/routes.js'
 import {media} from './professional/media.js'
@@ -177,13 +178,17 @@ export function createApp(db) {
       select: { id: true, name: true, slug: true, description: true, icon: true },
     }))
   })
-  api.get('/communication', async (req,res)=>res.json({enabled:await allowed(db,req.userId)}))
+  api.get('/communication', async (req,res)=>{
+    const enabled = await allowed(db,req.userId)
+    res.json({ enabled, bookingsEnabled: enabled && bookingsEnabled() })
+  })
   api.use(bookingRoutes(db))
   api.use(chatRoutes(db))
   const geography = express.Router()
   geoRoutes(geography, db)
   api.use(geography)
   api.use(professionalRoutes(db))
+  api.use((req,res)=>res.status(404).json({message:'Rota da API indisponível.'}))
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
     if (err instanceof z.ZodError || err.status === 400 || err.message === 'CATEGORY')

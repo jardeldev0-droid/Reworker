@@ -1,7 +1,9 @@
-import { lazy, Suspense } from 'react'
+import {localId,nearbyLocal,localPreview} from '../services/localProfessional'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../layouts/MainLayout'
-import { Card, Avatar } from '../components/ui'
+import { Card } from '../components/ui'
+import { MapPin, MapPinned, ChevronRight } from 'lucide-react'
 import {RequestList} from './Requests'
 import { useNearby, initial, radii, formatDistance, type Person } from '../components/useNearby'
 import '../components/ProfessionalMap.css'
@@ -11,7 +13,11 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
   const { user, categories } = useAccount()
   const m = useNearby(user.id, category)
   const { filters: f, update, suggestions: s, result: r, place } = m
-  const items = r.data?.items || empty
+  const items = useMemo(()=>{
+    const rows=r.data?.items||empty
+    const preview=place && r.data && m.page===1 ? nearbyLocal(categories,place,f) : undefined
+    return preview?[...rows,preview].sort((a,b)=>a.distanceMeters-b.distanceMeters):rows
+  },[categories,place,f,m.page,r.data])
   const busy = m.gps === 'Buscando localização…'
   return (
     <section className={'geo ' + (m.showList ? 'list-view' : 'map-view')}>
@@ -50,6 +56,7 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
                 {p.label}
               </button>
             ))}
+            {localPreview && !place && <button className="secondary" onClick={()=>m.choose({latitude:-8.285,longitude:-35.96,label:"Caruaru, PE"})}>Ver Caruaru no mapa</button>}
             {m.saved && (
               <div className="geo-actions">
                 <button className="secondary" onClick={() => m.choose(m.saved!)}>
@@ -101,27 +108,35 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
               {r.error && <button onClick={r.again}>Tentar novamente</button>}
               {items.map((p, i) => (
                 <div className={'professional ' + (p.id === m.selected ? 'highlighted' : '')} key={p.id}>
-                  <Avatar name={p.name} />
-                  <div className="grow">
-                    <strong>
-                      {i + 1}. {p.name}
-                    </strong>
-                    <small>
-                      {p.categories.join(' · ')} ·{' '}
-                      {{ AVAILABLE: 'Disponível', BUSY: 'Ocupado', OFFLINE: 'Offline' }[p.availability]}
-                    </small>
-                    <small>
-                      {p.city} / {p.state} ·{' '}
-                      {formatDistance(p.distanceMeters)}{' '}
-                      até o centro da região
-                    </small>
+                  <div className="nearbyAvatar" aria-hidden="true">
+                    {p.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
+                    <span>{i + 1}</span>
+                  </div>
+                  <div className="nearbyInfo">
+                    <div className="nearbyName">
+                      <strong>{p.name}</strong>
+                      {p.id === localId && <span className="badge">Teste</span>}
+                    </div>
+                    <div className="nearbyMeta">
+                      <span>{p.categories.join(' · ')}</span>
+                      <span className="nearbyStatus" data-status={p.availability}>
+                        {{ AVAILABLE: 'Disponível', BUSY: 'Ocupado', OFFLINE: 'Offline' }[p.availability]}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="nearbyDetails">
+                    <span className="nearbyLocation">
+                      <MapPin size={15} aria-hidden />
+                      <span>{p.city}, {p.state} · {formatDistance(p.distanceMeters)} até o centro da região</span>
+                    </span>
                     {p.startingPrice != null && (
-                      <span>
+                      <span className="nearbyPrice">
                         A partir de{' '}
-                        {p.startingPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                        <strong>{p.startingPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>
                       </span>
                     )}
                   </div>
+                  <div className="nearbyActions">
                   <button
                     className="secondary"
                     aria-pressed={m.selected === p.id}
@@ -133,9 +148,10 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
                       )
                     }}
                   >
-                    Ver no mapa
+                    <MapPinned size={17} aria-hidden /> Ver no mapa
                   </button>
-                  <Link to={'/profissionais/' + p.id}>Perfil</Link>
+                  <Link className="button" to={'/profissionais/' + p.id}>Perfil <ChevronRight size={17} aria-hidden /></Link>
+                  </div>
                 </div>
               ))}
               <div className="geo-actions">

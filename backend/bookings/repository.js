@@ -3,13 +3,14 @@ import { authorized, actions, unavailable } from "./stateMachine.js";
 import { request, current } from "./service.js";
 const filters = z.strictObject({
   page: z.coerce.number().int().min(1).max(10000).default(1),
+  day: z.iso.date().optional(),
   q: z.string().trim().max(100).default(""),
   status: z.string().max(32).default(""),
   view: z.enum(["all", "history", "agenda", "recent"]).default("all"),
   order: z.enum(["asc", "desc"]).default("desc"),
 });
 export async function list(db, user, input) {
-  const { page, q, status, view, order } = filters.parse(input);
+  const { page, q, status, view, order, day } = filters.parse(input);
   const rows =
     await db.$queryRaw`select r.id,r.title,r.status,r.created_at,r.description,r.preferred_date::text as day,r.preferred_period,
  r.snapshot->>'category' category,r.snapshot->>'region' region,case when client_id=${user}::uuid then snapshot->>'professional' else snapshot->>'client' end peer,
@@ -18,6 +19,7 @@ export async function list(db, user, input) {
  left join lateral(select * from rw_booking.service_bookings where request_id=r.id order by created_at desc limit 1) k on true
  left join lateral(select total from rw_booking.service_quotes where request_id=r.id order by version desc limit 1) v on true
  where ${user}::uuid in(client_id,professional_id) and (${status}::text='' or r.status=${status})
+ and (${day ?? null}::date is null or (k.starts_at at time zone 'America/Recife')::date=${day ?? null}::date)
  and strpos(lower(concat_ws(' ',title,snapshot->>'category',snapshot->>'professional',snapshot->>'client')),lower(${q}::text))>0
  and case ${view}::text when 'history' then r.status in ('CANCELLED','REJECTED','EXPIRED','COMPLETED') when 'agenda' then k.id is not null else true end
  order by case when ${view}::text='agenda' then r.status in ('SCHEDULED','IN_PROGRESS','AWAITING_CONFIRMATION') end desc,

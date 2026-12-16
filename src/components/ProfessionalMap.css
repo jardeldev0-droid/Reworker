@@ -102,6 +102,95 @@
 
 .geo .professional {
   overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "avatar info actions" "avatar details actions";
+  gap: 8px 16px;
+  padding: 18px;
+  border-radius: 14px;
+}
+.geo-results {
+  container-type: inline-size;
+}
+.nearbyAvatar {
+  grid-area: avatar;
+  align-self: start;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+.nearbyAvatar span {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border: 2px solid var(--panel);
+  border-radius: 20px;
+  background: #195ac2;
+  color: white;
+  font-size: 11px;
+}
+.nearbyInfo { grid-area: info; }
+.nearbyName, .nearbyMeta, .nearbyActions, .nearbyStatus, .nearbyLocation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nearbyName, .nearbyMeta { flex-wrap: wrap; gap: 5px 10px; }
+.nearbyName strong { font-size: 17px; line-height: 1.3; }
+.nearbyName .badge { font-size: 11px; padding: 3px 8px; }
+.nearbyMeta { margin-top: 5px; }
+.nearbyMeta, .nearbyDetails {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.nearbyStatus { font-weight: 600; }
+.nearbyStatus::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nearbyStatus[data-status="AVAILABLE"] { color: light-dark(#08704b,#6ee7b7); }
+.nearbyStatus[data-status="BUSY"] { color: light-dark(#924800,#ffd088); }
+.nearbyDetails { grid-area: details; display: grid; gap: 6px; }
+.nearbyLocation svg { flex: none; }
+.nearbyPrice strong { color: var(--text); font-size: 16px; white-space: nowrap; }
+.nearbyActions { grid-area: actions; gap: 10px; }
+.nearbyActions :is(button, a) {
+  padding: 10px 13px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.nearbyActions a.button { color: white; background: light-dark(var(--primary),#195ac2); }
+.nearbyActions :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@container (max-width: 700px) {
+  .geo .professional {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "avatar info" "details details" "actions actions";
+    padding: 14px;
+    gap: 14px;
+  }
+  .nearbyAvatar { width: 44px; font-size: 15px; }
+  .nearbyActions { display: grid; grid-template-columns: 1.25fr 1fr; }
+  .nearbyActions :is(button, a) { padding-inline: 5px; gap: 5px; }
+}
+@container (max-width: 340px) {
+  .nearbyActions { grid-template-columns: 1fr; }
 }
 .geo input,
 .geo select,

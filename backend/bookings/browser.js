@@ -21,7 +21,9 @@ export async function testBrowser({ db, client, pro, profile, service, day }) {
     }),
   );
   app.get("/api/v1/categories", (req, res) => res.json([]));
-  app.get("/api/v1/communication", (req, res) => res.json({ enabled: false }));
+  app.get("/api/v1/communication", (req, res) =>
+    res.json({ enabled: false, bookingsEnabled: true }),
+  );
   app.use("/api/v1", bookingRoutes(db), professionalRoutes(db));
   const html = readFileSync("../dist/index.html", "utf8");
   app
@@ -98,6 +100,27 @@ export async function testBrowser({ db, client, pro, profile, service, day }) {
     }
     await page.goto(origin + "/agenda");
     await page.getByText("Teste no navegador", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Hoje", exact: true }).click();
+    await page.getByText("Teste de serviço", { exact: true }).first().waitFor();
+    assert.equal(
+      await page.getByText("Teste no navegador", { exact: true }).count(),
+      0,
+    );
+    for (let i = 0; i < 2; i++)
+      await page.getByRole("button", { name: "Próximo mês" }).click();
+    await page.locator(".rwDays button").first().click();
+    await page.getByText("Nenhum serviço encontrado.").waitFor();
+    await page.getByRole("button", { name: "Todas as datas" }).click();
+    await page.getByText("Teste no navegador", { exact: true }).waitFor();
+    await page.route("**/api/v1/communication", (route) =>
+      route.fulfill({ json: { enabled: false } }),
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await page.getByText(/reservas ainda não estão habilitadas/).waitFor();
+    await page.getByRole("button", { name: "Próximo mês" }).click();
+    await check();
+    await page.unroute("**/api/v1/communication");
     user = pro;
     await page.goto(origin + "/professional/calendar");
     await page.locator("input[type=date]").fill(day);

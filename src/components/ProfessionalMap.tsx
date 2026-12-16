@@ -1,3 +1,4 @@
+import { localId } from "../services/localProfessional";
 import { useEffect, useState, useRef } from "react";
 import L from "leaflet";
 import {
@@ -74,11 +75,12 @@ function Pins({ place, radius, items, selected, select }: Props) {
         html: String(i + 1),
         iconSize: [34, 34],
       });
-      const pin = L.marker(position(p), { icon, title: p.name, alt: p.name });
+      const label = p.id === localId ? p.name + " (teste)" : p.name;
+      const pin = L.marker(position(p), { icon, title: label, alt: label });
       pin.on("click", () => select(p.id));
       const box = document.createElement("div");
       box.textContent =
-        p.name +
+        label +
         " · " +
         p.categories.join(", ") +
         " · " +

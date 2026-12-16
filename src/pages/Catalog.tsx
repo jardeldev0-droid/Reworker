@@ -1,4 +1,10 @@
-import { useResource } from "../components/chat/Communication";
+import {
+  localId,
+  localProfessional,
+  matchesLocal,
+} from "../services/localProfessional";
+import { useLocalChatAccess } from "../components/chat/LocalConversation";
+import { useRealtime } from "../components/chat/Communication";
 import { money, days } from "../pages/professional/model";
 import { lazy, Suspense } from "react";
 const Gallery = lazy(() =>
@@ -20,11 +26,12 @@ import {
 export function Catalog({ services = false }: { services?: boolean }) {
   const { id } = useParams();
   const { categories, user } = useAccount();
-  const booking = useResource<{ enabled: boolean }>(
-    id && user.role === "CLIENT" ? "/booking-access" : "",
-    0,
-  );
+  const { bookingsEnabled, enabled } = useRealtime();
   const [params, setParams] = useSearchParams();
+  const chat = useLocalChatAccess();
+  const preview = localProfessional(categories);
+  const showPreview =
+    preview && matchesLocal(preview, Object.fromEntries(params));
 
   const cat = params.get("category");
   const [list, setPeople] = useState<PublicProfile[]>();
@@ -41,6 +48,7 @@ export function Catalog({ services = false }: { services?: boolean }) {
     setParams(updated);
   }
   useEffect(() => {
+    if (id === localId) return;
     if (services || (!id && params.has("nearby"))) return;
     const ctrl = new AbortController();
     setError("");
@@ -63,6 +71,14 @@ export function Catalog({ services = false }: { services?: boolean }) {
       ctrl.abort();
     };
   }, [services, params, id]);
+  const rows =
+    id === localId
+      ? preview
+        ? [preview]
+        : []
+      : !id && list && preview && showPreview && page === 1
+        ? [preview, ...list]
+        : list;
   if (!services && !id && params.has("nearby"))
     return <Dashboard catalog category={cat || ""} />;
   return (
@@ -148,19 +164,37 @@ export function Catalog({ services = false }: { services?: boolean }) {
         </details>
       )}
       {services ? (
-        <div className="catalog">
-          {categories
-            .filter((c) => !cat || c.id === cat)
-            .map((c) => (
-              <CategoryCard key={c.id} c={c} />
-            ))}
-        </div>
-      ) : error ? (
+        <>
+          {preview && showPreview && (
+            <Card>
+              <div className="professional">
+                <Avatar name={preview.users.name} />
+                <div className="grow">
+                  <strong>Rafael Lima</strong>{" "}
+                  <span className="badge">Teste</span>
+                  <small>
+                    Pintura · Caruaru, PE ·{" "}
+                    {money(preview.professional_services[0])}
+                  </small>
+                </div>
+                <Link to={"/profissionais/" + localId}>Ver perfil</Link>
+              </div>
+            </Card>
+          )}
+          <div className="catalog">
+            {categories
+              .filter((c) => !cat || c.id === cat)
+              .map((c) => (
+                <CategoryCard key={c.id} c={c} />
+              ))}
+          </div>
+        </>
+      ) : error && id !== localId ? (
         <p role="alert">{error}</p>
-      ) : !list ? (
+      ) : !rows ? (
         <p>Carregando…</p>
-      ) : list.length ? (
-        list.map((p) => (
+      ) : rows.length ? (
+        rows.map((p) => (
           <Card key={p.id}>
             <div className="professional">
               {p.photo ? (
@@ -171,25 +205,31 @@ export function Catalog({ services = false }: { services?: boolean }) {
               <div className="grow">
                 <strong>{p.users.name}</strong>
                 <small>
-                  {categories
-                    .filter((c) =>
-                      p.professional_services.some(
-                        (s) => s.category_id === c.id,
-                      ),
-                    )
-                    .map((c) => c.name)
-                    .join(" · ")}
+                  {p.id === localId
+                    ? p.professional_services[0].name
+                    : categories
+                        .filter((c) =>
+                          p.professional_services.some(
+                            (s) => s.category_id === c.id,
+                          ),
+                        )
+                        .map((c) => c.name)
+                        .join(" · ")}
                 </small>
               </div>
-              <span>
-                {
+              {p.id === localId ? (
+                <span className="badge">Teste</span>
+              ) : (
+                <span>
                   {
-                    AVAILABLE: "Disponível",
-                    BUSY: "Ocupado",
-                    OFFLINE: "Offline",
-                  }[p.availability_status]
-                }
-              </span>
+                    {
+                      AVAILABLE: "Disponível",
+                      BUSY: "Ocupado",
+                      OFFLINE: "Offline",
+                    }[p.availability_status]
+                  }
+                </span>
+              )}
               {!id && <Link to={"/profissionais/" + p.id}>Perfil</Link>}
             </div>
             <p>
@@ -218,16 +258,25 @@ export function Catalog({ services = false }: { services?: boolean }) {
             )}
             {id && (
               <>
-                {booking.data?.enabled && (
-                  <Link className="button" to={"/solicitar-servico/" + p.id}>
-                    Solicitar serviço
+                {p.id === localId && chat.allowed && !enabled && (
+                  <Link className="button" to="/conversas">
+                    Conversar com Rafael
                   </Link>
                 )}
+                {p.id !== localId &&
+                  user.role === "CLIENT" &&
+                  bookingsEnabled && (
+                    <Link className="button" to={"/solicitar-servico/" + p.id}>
+                      Solicitar serviço
+                    </Link>
+                  )}
                 <p>{p.bio || "Sem apresentação."}</p>
                 <small>
-                  {p.verification_status === "VERIFIED"
-                    ? "Perfil verificado"
-                    : "Verificação pendente"}
+                  {p.id === localId
+                    ? "Perfil local"
+                    : p.verification_status === "VERIFIED"
+                      ? "Perfil verificado"
+                      : "Verificação pendente"}
                 </small>
               </>
             )}

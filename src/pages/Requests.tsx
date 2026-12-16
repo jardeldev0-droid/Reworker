@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import {
   Link,
@@ -25,24 +26,23 @@ export function Requests() {
   const pro = user.role === "PROFESSIONAL";
   const { pathname } = useLocation();
   const { id } = useParams();
-  const access = useResource<{ enabled: boolean }>("/booking-access", 0);
+  const { bookingsEnabled, accessError, loading } = useRealtime();
   if (pro !== pathname.startsWith("/professional/"))
     return <Navigate replace to="/dashboard" />;
-  if (!access.data?.enabled)
+  if (pathname === "/agenda") return <ClientAgenda />;
+  if (!bookingsEnabled)
     return (
       <p role="status">
-        {access.error ||
-          (!access.data
+        {accessError ||
+          (loading
             ? "Carregando…"
             : "Contratações disponíveis apenas para contas de teste autorizadas.")}
       </p>
     );
   const view =
-    pathname === "/agenda"
-      ? "agenda"
-      : pathname.endsWith("history") || pathname === "/historico"
-        ? "history"
-        : "all";
+    pathname.endsWith("history") || pathname === "/historico"
+      ? "history"
+      : "all";
   return (
     <section className="rwRequests" key={pathname}>
       {pathname.startsWith("/solicitar-servico") ? (
@@ -54,7 +54,6 @@ export function Requests() {
           <h1>
             {
               {
-                agenda: "Minha agenda",
                 history: "Histórico de contratações",
                 all: pro ? "Solicitações recebidas" : "Minhas solicitações",
               }[view]
@@ -80,35 +79,39 @@ export function Requests() {
     </section>
   );
 }
-export function RequestList({ view = "recent" }: { view?: string }) {
+export function RequestList({
+  view = "recent",
+  day,
+}: {
+  view?: string;
+  day?: string;
+}) {
   const pro = useAccount().user.role === "PROFESSIONAL";
   const base = pro ? "/professional/requests" : "/solicitacoes";
-  const { version } = useRealtime();
+  const { version, bookingsEnabled, loading, accessError } = useRealtime();
   const [page, setPage] = useState(1);
   const [q, search] = useState("");
   const [status, select] = useState("");
   const [order, sort] = useState("desc");
   const recent = view === "recent";
-  const access = useResource<{ enabled: boolean }>(
-    recent ? "/booking-access" : "",
-    0,
-  );
+
   const params = new URLSearchParams({
     view,
     q,
     status,
     page: String(page),
+    ...(day ? { day } : {}),
     order,
   });
   const { data, error } = useResource<Results>(
-    !recent || access.data?.enabled ? "/requests?" + params : "",
+    !recent || bookingsEnabled ? "/requests?" + params : "",
     version,
   );
-  if (recent && !access.data?.enabled)
+  if (recent && !bookingsEnabled)
     return (
       <small>
-        {access.error ||
-          (access.data ? "Contratações em homologação." : "Carregando…")}
+        {accessError ||
+          (!loading ? "Contratações em homologação." : "Carregando…")}
       </small>
     );
   const choices =
@@ -449,5 +452,117 @@ export function ProfessionalMetrics() {
       )}
       <RequestList />
     </div>
+  );
+}
+
+function ClientAgenda() {
+  const { bookingsEnabled, loading, accessError } = useRealtime();
+  const today = new Date().toLocaleDateString("sv-SE", {
+    timeZone: "America/Recife",
+  });
+  const [month, move] = useState(today.slice(0, 7));
+  const [day, choose] = useState("");
+  const first = new Date(month + "-01T12:00Z");
+  const title = first.toLocaleDateString("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const count = new Date(
+    Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  function change(offset: number) {
+    first.setUTCMonth(first.getUTCMonth() + offset);
+    move(first.toISOString().slice(0, 7));
+    choose("");
+  }
+  return (
+    <section className="rwRequests rwAgendaPage" aria-label="Agenda">
+      <div className="rwAgenda">
+        <div className="card">
+          <div className="rwMonth">
+            <button
+              className="secondary"
+              aria-label="Mês anterior"
+              onClick={() => change(-1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <strong aria-live="polite">{title}</strong>
+            <button
+              className="secondary"
+              aria-label="Próximo mês"
+              onClick={() => change(1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          <div className="rwDays">
+            {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((d) => (
+              <small key={d}>{d}</small>
+            ))}
+            {Array.from({ length: count }, (_, i) => {
+              const key = month + "-" + String(i + 1).padStart(2, "0");
+              return (
+                <button
+                  key={key}
+                  style={{
+                    gridColumnStart:
+                      i === 0 ? first.getUTCDay() + 1 : undefined,
+                  }}
+                  aria-label={key.split("-").reverse().join("/")}
+                  aria-current={key === today ? "date" : undefined}
+                  aria-pressed={day === key}
+                  onClick={() => choose(day === key ? "" : key)}
+                >
+                  {i + 1}
+                </button>
+              );
+            })}
+          </div>
+          <div className="tabs">
+            <button
+              className="secondary"
+              onClick={() => {
+                move(today.slice(0, 7));
+                choose(today);
+              }}
+            >
+              Hoje
+            </button>
+            {day && (
+              <button className="secondary" onClick={() => choose("")}>
+                Todas as datas
+              </button>
+            )}
+          </div>
+          <small>Horário de Recife</small>
+        </div>
+        <div className="card">
+          <h2>
+            {day
+              ? "Serviços em " + day.split("-").reverse().join("/")
+              : "Meus serviços"}
+          </h2>
+          {loading ? (
+            <p role="status">Carregando…</p>
+          ) : accessError ? (
+            <p role="alert">{accessError}</p>
+          ) : bookingsEnabled ? (
+            <>
+              <RequestList key={day} view="agenda" day={day} />
+              <div className="tabs">
+                <Link to="/solicitar-servico">Solicitar serviço</Link>
+                <Link to="/historico">Histórico</Link>
+              </div>
+            </>
+          ) : (
+            <p role="status">
+              As reservas ainda não estão habilitadas para esta conta.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

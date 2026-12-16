@@ -25,6 +25,8 @@ type Notice = {
 type Pref = Record<string, boolean>;
 const Context = createContext({
   enabled: false,
+  bookingsEnabled: false,
+  accessError: "",
   loading: true,
   error: false,
   status: "Conectando",
@@ -64,7 +66,10 @@ export function Communication({ children }: { children: ReactNode }) {
   const [typing, setTyping] = useState("");
   const socket = useRef<WebSocket | null>(null);
   const sync = useCallback(() => bump((n) => n + 1), []);
-  const access = useResource<{ enabled: boolean }>("/communication", 0);
+  const access = useResource<{ enabled: boolean; bookingsEnabled?: boolean }>(
+    "/communication",
+    0,
+  );
   const enabled = !!access.data?.enabled;
   const recent = useResource<Notice[]>(
     enabled ? "/notifications" : "",
@@ -203,6 +208,8 @@ export function Communication({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         enabled,
+        bookingsEnabled: access.data?.bookingsEnabled === true,
+        accessError: access.error || "",
         loading: !access.data && !access.error,
         error: !!access.error || !!recent.error,
         status,

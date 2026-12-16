@@ -20,7 +20,10 @@ export async function api<T>(path: string, method = 'GET', data?: unknown, retry
     throw new Error('Entre novamente.')
   }
   if (response.status === 204) return undefined as T
-  const body = await response.json()
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('A API não respondeu como esperado. Confira a conexão e a versão do servidor.')
+  }
+  const body = await response.json().catch(() => { throw new Error('Resposta inválida da API. Tente novamente.') })
   if (!response.ok) throw new Error(body.message || 'Erro na API.')
   return body
 }

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { api } from "../services/api";
 import { useAccount } from "../layouts/MainLayout";
+import { LocalConversation } from "../components/chat/LocalConversation";
 import { Avatar } from "../components/ui";
 import { useRealtime, useResource } from "../components/chat/Communication";
 
@@ -129,9 +130,14 @@ export function Conversations() {
           <button onClick={() => location.reload()}>Tentar novamente</button>
         </p>
       ) : !enabled ? (
-        <div className="card">
-          O chat ainda não está disponível para esta conta.
-        </div>
+        import.meta.env.DEV &&
+        ["localhost", "127.0.0.1"].includes(location.hostname) ? (
+          <LocalConversation />
+        ) : (
+          <div className="card">
+            O chat ainda não está disponível para esta conta.
+          </div>
+        )
       ) : (
         <div className={"rwchat " + (id ? "selected" : "")}>
           <aside>
