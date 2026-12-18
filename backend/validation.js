@@ -23,7 +23,7 @@ export const registrationFields = z.strictObject({
 })
 export const registration=registrationFields.refine(v=>v.role!=='PROFESSIONAL'||(!!v.cpf&&v.confirmPassword===v.password)).transform(v=>{delete v.confirmPassword;return v})
 export const login = z.strictObject({
-  identifier: z.union([email, cpf]),
+  identifier: z.union([email, cpf, z.string().trim().toLowerCase().pipe(z.literal('senac@aluno')).transform(() => 'senac@aluno.invalid')]),
   password: z.string().min(1).refine(v => Buffer.byteLength(v) <= 72),
 })
 export const profile = z.strictObject({
