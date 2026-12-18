@@ -1,5 +1,5 @@
 import {localId,nearbyLocal,localPreview} from '../services/localProfessional'
-import { lazy, Suspense, useMemo, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../layouts/MainLayout'
 import { Card } from '../components/ui'
@@ -9,12 +9,6 @@ import { useNearby, initial, radii, formatDistance, type Person } from '../compo
 import '../components/ProfessionalMap.css'
 const ProfessionalMap = lazy(() => import('../components/ProfessionalMap'))
 const empty: Person[] = []
-const mobile = window.matchMedia('(max-width: 760px)')
-function subscribeMobile(notify: () => void) {
-  mobile.addEventListener('change', notify)
-  return () => mobile.removeEventListener('change', notify)
-}
-const batchSize = 6
 export function Dashboard({ catalog = false, category = '' }: { catalog?: boolean; category?: string }) {
   const { user, categories } = useAccount()
   const m = useNearby(user.id, category)
@@ -24,11 +18,6 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
     const preview=place && r.data && m.page===1 ? nearbyLocal(categories,place,f) : undefined
     return preview?[...rows,preview].sort((a,b)=>a.distanceMeters-b.distanceMeters):rows
   },[categories,place,f,m.page,r.data])
-  const isMobile = useSyncExternalStore(subscribeMobile, () => mobile.matches)
-  const [expanded, setExpanded] = useState<{ results: typeof r.data; count: number }>()
-  const count = expanded && expanded.results === r.data ? expanded.count : batchSize
-  const visible = isMobile && !catalog ? items.slice(0, count) : items
-  const hasMore = visible.length < items.length
   const busy = m.gps === 'Buscando localização…'
   return (
     <section className={'geo ' + (m.showList ? 'list-view' : 'map-view')}>
@@ -117,7 +106,7 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
                         : 'Nenhum profissional encontrado nessa área com estes filtros.')}
               </p>
               {r.error && <button onClick={r.again}>Tentar novamente</button>}
-              {visible.map((p, i) => (
+              {items.map((p, i) => (
                 <div className={'professional ' + (p.id === m.selected ? 'highlighted' : '')} key={p.id}>
                   <div className="nearbyAvatar" aria-hidden="true">
                     {p.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
@@ -167,11 +156,7 @@ export function Dashboard({ catalog = false, category = '' }: { catalog?: boolea
               ))}
               <div className="geo-actions">
                 {m.page > 1 && <button onClick={() => m.go(m.page - 1)}>Anterior</button>}
-                {hasMore ? (
-                  <button type="button" onClick={() => setExpanded({ results: r.data, count: count + batchSize })}>
-                    Ver mais
-                  </button>
-                ) : r.data?.hasNext && <button onClick={() => m.go(m.page + 1)}>Próxima</button>}
+                {r.data?.hasNext && <button onClick={() => m.go(m.page + 1)}>Próxima</button>}
               </div>
             </Card>
           </div>
